@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pemahaman Konsep (Two-Tier) | Hidrolisis Garam</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg-primary:#f0f9ff;--bg-secondary:#fff;--text-primary:#1e293b;--text-secondary:#64748b;--accent:#06b6d4;--accent-hover:#0891b2;--shadow:rgba(6,182,212,.15)}
+body{font-family:'Poppins','Segoe UI','Noto Sans','Helvetica Neue',Arial,sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh}
+html,body{max-width:100%;overflow-x:hidden}
+img{max-width:100%;height:auto}
+math{font-size:1.1em}
+.header{background:var(--bg-secondary);padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;box-shadow:0 2px 8px var(--shadow);z-index:1000}
+.logo-section img{width:50px}
+.nav-menu{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.nav-btn{background:transparent;border:2px solid var(--accent);padding:.55rem .95rem;border-radius:999px;cursor:pointer;font-weight:500;font-size:.95rem;transition:.3s;font-family:'Poppins',sans-serif;color:var(--text-primary);white-space:nowrap}
+.nav-btn:hover{background:var(--accent);color:#fff;transform:translateY(-2px)}
+main{max-width:900px;margin:2.5rem auto 4rem;background:var(--bg-secondary);padding:2rem;border-radius:20px;box-shadow:0 10px 25px rgba(0,0,0,.1)}
+.hidden{display:none!important}
+h2{color:var(--accent);margin-bottom:1rem}
+#loginBox{text-align:center}
+#loginBox .form-inner{max-width:420px;margin:0 auto;text-align:left}
+#loginBox p{margin-bottom:1.5rem;color:var(--text-secondary)}
+input,textarea{width:100%;padding:.8rem;margin-bottom:1rem;border-radius:12px;border:2px solid #e2e8f0;font-size:1rem;transition:.3s;font-family:'Poppins',sans-serif}
+input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+textarea{min-height:130px;resize:vertical;line-height:1.6;margin-bottom:0}
+.primary{background:var(--accent);color:#fff;border:none;padding:.8rem 2rem;border-radius:25px;cursor:pointer;font-weight:600;font-size:1rem;transition:.3s;font-family:'Poppins',sans-serif}
+.primary:hover{background:var(--accent-hover);transform:translateY(-2px)}
+.btn-center{display:flex;justify-content:center;margin-top:.5rem}
+.progress-text{display:flex;justify-content:space-between;font-weight:500;margin-bottom:.5rem;color:var(--text-secondary)}
+.progress-bar{width:100%;height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-bottom:1.5rem}
+.progress-fill{height:100%;background:linear-gradient(135deg,#06b6d4,#3b82f6);transition:width .3s}
+.question{font-size:1.05rem;margin-bottom:1.2rem;line-height:1.7;white-space:pre-line}
+.stim{background:#f8fafc;border-left:5px solid #3b82f6;border-radius:10px;padding:1rem 1.2rem;margin-bottom:1.5rem;line-height:1.7;font-size:.97rem;white-space:pre-line}
+.tag{display:inline-block;background:#e0f2fe;color:var(--accent-hover);font-weight:600;font-size:.82rem;padding:.25rem .8rem;border-radius:20px;margin-bottom:.8rem}
+.tag.t2{background:#fef3c7;color:#b45309;margin-top:1.5rem}
+.option-btn{width:100%;text-align:left;padding:1rem 1.2rem;margin-bottom:.75rem;border:2px solid #e2e8f0;border-radius:15px;background:#fff;cursor:pointer;transition:.25s;font-size:1rem;font-family:'Poppins',sans-serif;line-height:1.5}
+.option-btn:hover{border-color:var(--accent);background:#ecfeff;transform:translateX(5px)}
+.option-btn.sel{border-color:var(--accent);background:#cffafe;font-weight:500}
+.bs-row{display:flex;gap:1rem;align-items:center;justify-content:space-between;padding:1rem;margin-bottom:.75rem;border:2px solid #e2e8f0;border-radius:15px;line-height:1.6}
+.bs-btns{display:flex;gap:.5rem;flex-shrink:0}
+.bs-btns button{padding:.45rem 1.1rem;border-radius:20px;border:2px solid #cbd5e1;background:#fff;cursor:pointer;font-weight:600;font-family:'Poppins',sans-serif;transition:.2s}
+.bs-btns button:hover{border-color:var(--accent)}
+.bs-btns button.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav-quiz{display:flex;justify-content:space-between;margin-top:2rem;gap:1rem}
+.nav-quiz button{padding:.8rem 1.8rem;border:none;border-radius:25px;font-weight:600;cursor:pointer;font-size:1rem;transition:.3s;font-family:'Poppins',sans-serif}
+.prev{background:#e2e8f0;color:var(--text-primary)}
+.prev:hover:not(:disabled){background:#cbd5e1}
+.next{background:var(--accent);color:#fff}
+.next:hover:not(:disabled){background:var(--accent-hover);transform:translateY(-2px)}
+.nav-quiz button:disabled{opacity:.5;cursor:not-allowed}
+.result{text-align:center}
+.result h2{margin-bottom:.5rem;font-size:2rem}
+.score-display{font-size:1.1rem;margin:.5rem 0;color:var(--text-secondary)}
+.score-big{font-size:3.5rem;font-weight:700;color:var(--accent);display:block;margin:.5rem 0 .2rem}
+.score-msg{color:var(--text-secondary);font-size:1rem;margin-bottom:1rem}
+.soal-img{display:block;max-width:100%;margin:0 auto;border-radius:10px;border:1px solid #e2e8f0}
+figure{margin:0 0 1.5rem;text-align:center}
+figcaption{font-size:.85rem;color:var(--text-secondary);margin-top:.5rem;font-style:italic}
+.hint{color:#b45309;font-size:.88rem;margin-top:1rem;text-align:right;min-height:1.2rem}
+.note{background:#fef3c7;border-left:5px solid #f59e0b;border-radius:10px;padding:1rem 1.2rem;text-align:left;line-height:1.7;margin:1rem 0;font-size:.95rem}
+.review{margin-top:2rem;text-align:left}
+.review-item{padding:1.2rem;border-radius:12px;margin-bottom:1rem;line-height:1.7;white-space:pre-line}
+.review-item.correct{background:#dcfce7;border-left:5px solid #22c55e}
+.review-item.wrong{background:#fee2e2;border-left:5px solid #ef4444}
+.review-item.partial{background:#fef9c3;border-left:5px solid #eab308}
+.review-item .sub{display:block;margin:.4rem 0;padding:.5rem .8rem;background:rgba(255,255,255,.6);border-radius:8px;font-size:.93rem}
+.ok{color:#15803d;font-weight:600}.no{color:#b91c1c;font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:1.5rem}
+th,td{border:1px solid #cbd5e1;padding:.8rem;text-align:center}
+th{background:#e0f2fe;color:var(--accent);font-weight:600}
+tr:hover{background:#f0f9ff}
+.tbl-wrap{overflow-x:auto}
+footer{background:var(--bg-secondary);text-align:center;padding:1.5rem;margin-top:3rem;color:var(--text-secondary);box-shadow:0 -2px 8px var(--shadow)}
+@media(max-width:768px){
+.header{flex-direction:column;gap:1rem;padding:1rem}
+.logo-section,.nav-menu{width:100%;justify-content:center}
+main{margin:1rem;padding:1.5rem}
+.nav-quiz{flex-direction:column}
+.bs-row{flex-direction:column;align-items:flex-start}
+table{font-size:.85rem}th,td{padding:.5rem}
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo-section"><img src="logo um rev.png" alt="Logo Universitas Negeri Malang"></div>
+  <div class="nav-menu">
+    <button class="nav-btn" onclick="history.back()">← Kembali</button>
+    <button class="nav-btn" onclick="location.href='2Beranda.html'">🏠 Beranda</button>
+    <button class="nav-btn" onclick="location.href='2Profil.html'">👤 Profil</button>
+  </div>
+</div>
+
+<main>
+  <div id="loginBox">
+    <h2>🔐 Identitas Peserta</h2>
+    <p>Silakan isi identitas sebelum memulai tes pemahaman konsep (15 soal, setiap soal terdiri dari Tier 1 dan Tier 2)</p>
+    <div class="form-inner">
+      <input id="nama" placeholder="Nama Lengkap" type="text">
+      <input id="kelas" placeholder="Kelas" type="text">
+      <input id="absen" placeholder="Nomor Absen" type="number">
+    </div>
+    <div class="btn-center"><button class="primary" onclick="startQuiz()">Mulai Mengerjakan →</button></div>
+  </div>
+
+  <div id="quizBox" class="hidden">
+    <div class="progress-text"><span>Progress</span><span id="progressText"></span></div>
+    <div class="progress-bar"><div id="progressFill" class="progress-fill" style="width:0"></div></div>
+    
+    <h2 id="qNo"></h2>
+    <div class="stim" id="stim"></div>
+    <span class="tag">Tier 1 · Pilihan Ganda</span>
+    <div class="question" id="q1"></div>
+    <div id="options"></div>
+    <span class="tag t2">Tier 2 · Alasan / Justifikasi Ilmiah</span>
+    <div class="question" id="q2"></div>
+    <textarea id="alasan" placeholder="Tuliskan alasan ilmiah Anda di sini..." oninput="a2[idx]=this.value;cek()"></textarea>
+
+    <div class="hint" id="hint"></div>
+    <div class="nav-quiz" style="margin-top:.5rem">
+      <button id="prevBtn" class="prev" disabled>← Sebelumnya</button>
+      <button id="nextBtn" class="next">Selanjutnya →</button>
+    </div>
+  </div>
+
+  <div id="resultBox" class="result hidden">
+    <h2>🎉 Asesmen Selesai!</h2>
+    <p class="score-display">Hasil Tier 1:</p>
+    <span id="scoreText" class="score-big"></span>
+    <p id="scoreMsg" class="score-msg"></p>
+    <div id="detail"></div>
+    <div class="review" id="reviewBox"></div>
+    <button class="primary" style="margin-top:1.5rem" onclick="restartQuiz()">🔄 Mulai Ulang</button>
+  </div>
+
+  <hr style="margin:3rem 0 2rem;border:none;border-top:2px solid #e2e8f0">
+  <h2>📊 Papan Skor</h2>
+  <p style="color:var(--text-secondary);margin-bottom:1rem">Daftar peserta yang telah mengerjakan (tersimpan online)</p>
+  <div class="tbl-wrap"><table><thead><tr id="sbHead"></tr></thead>
+    <tbody id="scoreTable"><tr><td style="color:var(--text-secondary)">Memuat data...</td></tr></tbody></table></div>
+  <div style="margin-top:1rem;text-align:right"><span id="lastRefresh" style="color:var(--text-secondary);font-size:.85rem"></span></div>
+</main>
+
+<footer>&copy; 2026 Tsary ▏ Sumari ▏ Departemen Kimia ▏ Universitas Negeri Malang</footer>
+
+<script>
+/* ✅ GANTI dengan URL Web App Apps Script Anda */
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbxo8uOYGqyOgOm5DZnMylIMEPWFuP6oA4StePVK7xyFC77BePeFHt5ufFE0cJZQ2ZiUhA/exec";
+
+/* ===== SOAL TWO-TIER (15) =====
+   t=judul, s=stimulus, q=pertanyaan Tier 1, o=opsi, k=index kunci (0=A),
+   q2=pertanyaan Tier 2, a=kunci alasan ilmiah, m=miskonsepsi yang terdeteksi */
+const Q=[
+{t:"Pasangan Ion yang Tidak Terhidrolisis",
+ s:"Dalam larutan asam dan basa kuat, ion-ion penyusun terdisosiasi sempurna dan berada dalam bentuk terhidrasi tanpa merebut proton dari molekul air.",
+ q:"Di antara pasangan ion berikut, manakah pasangan ion yang keduanya TIDAK mengalami reaksi hidrolisis dalam larutan air?",
+ o:["Na⁺ dan Cl⁻","NH₄⁺ dan Cl⁻","CH₃COO⁻ dan Na⁺","Al³⁺ dan SO₄²⁻","Fe³⁺ dan Cl⁻"],k:0,
+ q2:"Jelaskan alasan ilmiah mengapa pasangan ion yang Anda pilih pada Tier 1 tidak mengalami reaksi hidrolisis di dalam air! (Kaitkan dengan kekuatan asam/basa konjugasinya)",
+ a:"Na⁺ (dari basa kuat NaOH) dan Cl⁻ (dari asam kuat HCl) merupakan asam dan basa konjugasi yang sangat lemah, sehingga tidak punya daya dorong untuk bereaksi dengan molekul air.",
+ m:"Menganggap semua ion terlarut pasti bereaksi dengan air."},
+{t:"Jenis Hidrolisis Ammonium Asetat",
+ s:"Garam Ammonium Asetat (CH₃COONH₄) terbentuk dari reaksi antara Asam Asetat (CH₃COOH) dan Amonia (NH₃). Kedua komponen penyusun tersebut merupakan spesi elektrolit lemah.",
+ q:"Jenis hidrolisis yang terjadi ketika garam CH₃COONH₄ dilarutkan ke dalam air adalah...",
+ o:["Tidak terhidrolisis sama sekali","Hidrolisis parsial kation saja","Hidrolisis parsial anion saja","Hidrolisis total (sempurna)","Hidrolisis penggaraman netral"],k:3,
+ q2:"Jelaskan alasan Anda memilih jenis hidrolisis pada Tier 1 dengan menuliskan persamaan reaksi kesetimbangan hidrolisis dari kation dan anion pembentuknya!",
+ a:"Kedua ion berasal dari spesi lemah sehingga keduanya bereaksi dengan air:\nNH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺\nCH₃COO⁻ + H₂O ⇌ CH₃COOH + OH⁻",
+ m:"Menganggap jika Ka = Kb maka tidak terjadi hidrolisis."},
+{t:"Hidrolisis Kation NH₄Cl",
+ s:"Pengujian pH larutan Ammonium Klorida (NH₄Cl) 0,1 M menggunakan pH-meter menunjukkan nilai pH sekitar 5,0 (larutan bersifat asam).",
+ q:"Persamaan reaksi hidrolisis yang secara langsung menyebabkan larutan NH₄Cl bersifat asam adalah...",
+ o:["NH₄⁺(aq) + H₂O(l) ⇌ NH₃(aq) + H₃O⁺(aq)","Cl⁻(aq) + H₂O(l) ⇌ HCl(aq) + OH⁻(aq)","NH₄⁺(aq) + Cl⁻(aq) ⇌ NH₄Cl(s)","NH₃(aq) + H₂O(l) ⇌ NH₄⁺(aq) + OH⁻(aq)","NH₄⁺(aq) + OH⁻(aq) ⇌ NH₄OH(aq)"],k:0,
+ q2:"Jelaskan alasan ilmiah mengapa spesi ion hasil reaksi pada Tier 1 menyebabkan larutan bersifat asam (pH < 7)!",
+ a:"NH₄⁺ terhidrolisis melepaskan H⁺/H₃O⁺ ke dalam larutan sehingga [H⁺] meningkat dan pH < 7. Ion Cl⁻ tidak terhidrolisis.",
+ m:"Menganggap ion Cl⁻ terhidrolisis menghasilkan HCl bebas."},
+{t:"Netralitas Garam KNO₃",
+ s:"Seorang siswa membuat larutan Kalium Nitrat (KNO₃) dengan melarutkan kristal KNO₃ ke dalam aquades netral hingga diperoleh molaritas 0,10 M.",
+ q:"Berapakah nilai pH larutan KNO₃ 0,10 M tersebut pada suhu 25°C?",
+ o:["pH = 1,0","pH = 5,0","pH = 7,0","pH = 9,0","pH = 13,0"],k:2,
+ q2:"Jelaskan alasan mengapa perubahan molaritas kristal KNO₃ tidak mengubah nilai pH air suling yang digunakan sebagai pelarut!",
+ a:"KNO₃ berasal dari asam kuat (HNO₃) dan basa kuat (KOH). Kedua ionnya tidak terhidrolisis, sehingga [H⁺] dan [OH⁻] tetap berasal dari autoionisasi air ([H⁺] = 10⁻⁷ M, pH = 7,0).",
+ m:"Menganggap semakin pekat garam netral, larutan menjadi asam/basa."},
+{t:"Perubahan Warna Lakmus pada CH₃COONa",
+ s:"Sepotong kertas lakmus merah dan lakmus biru dicelupkan ke dalam gelas kimia berisi larutan Natrium Asetat (CH₃COONa) 0,1 M.",
+ q:"Perubahan warna kertas lakmus yang terpantau pada percobaan tersebut adalah...",
+ o:["Lakmus merah tetap merah, lakmus biru tetap biru","Lakmus merah berubah menjadi biru, lakmus biru tetap biru","Lakmus merah tetap merah, lakmus biru berubah menjadi merah","Kedua lakmus berubah menjadi tidak berwarna","Kedua lakmus berubah menjadi warna hijau"],k:1,
+ q2:"Jelaskan alasan perubahan warna lakmus tersebut berdasarkan reaksi hidrolisis anion pembentuk garam Natrium Asetat!",
+ a:"CH₃COONa terionisasi menjadi Na⁺ dan CH₃COO⁻. Anion CH₃COO⁻ terhidrolisis: CH₃COO⁻ + H₂O ⇌ CH₃COOH + OH⁻. Suasana basa memutarkan lakmus merah menjadi biru.",
+ m:"Menganggap garam yang mengandung natrium selalu bersifat asam."},
+{t:"Syarat Hidrolisis Parsial",
+ s:"Tidak semua garam yang dilarutkan dalam air mengalami hidrolisis sempurna. Sebagian besar garam industri mengalami hidrolisis parsial.",
+ q:"Manakah syarat pembentukan garam yang mengalami hidrolisis parsial (sebagian) dalam air?",
+ o:["Garam terbentuk dari kombinasi asam kuat dan basa kuat","Garam terbentuk dari kombinasi asam lemah dan basa lemah","Garam terbentuk dari salah satu komponen lemah (asam lemah/basa lemah) dan komponen lainnya kuat","Garam terbentuk dari pengenceran dua jenis garam netral","Garam memiliki nilai Ka sama dengan nilai Kb"],k:2,
+ q2:"Jelaskan alasan mengapa hanya ion yang berasal dari komponen lemah yang memiliki kemampuan bereaksi merebut proton/hidroksil dari molekul air!",
+ a:"Hidrolisis parsial terjadi jika garam memiliki salah satu komponen lemah, sehingga hanya kation lemah atau anion lemah yang mampu berebut proton dengan H₂O.",
+ m:"Menganggap garam asam kuat + basa kuat mengalami hidrolisis parsial."},
+{t:"pH Larutan NaCN",
+ s:"Sebanyak 50 mL larutan Natrium Sianida (NaCN) dibuat dengan molaritas 0,01 M. Diketahui Ka HCN = 1,0 × 10⁻¹⁰ dan Kw = 1,0 × 10⁻¹⁴.",
+ q:"Nilai pH dari larutan NaCN 0,01 M tersebut adalah...",
+ o:["pH = 3,0","pH = 5,0","pH = 7,0","pH = 9,0","pH = 11,0"],k:4,
+ q2:"Jelaskan secara runtut langkah perhitungan matematis ([OH⁻], pOH, dan pH) yang Anda gunakan untuk menemukan jawaban pada Tier 1!",
+ a:"[OH⁻] = √{⟨Kw|Ka⟩ × Mg} = √{10⁻⁴ × 10⁻²} = √{10⁻⁶} = 10⁻³ M. pOH = 3,0 sehingga pH = 14 − 3 = 11,0.",
+ m:"Salah menggunakan rumus [H⁺] pada garam asam lemah + basa kuat."},
+{t:"Hubungan Kh dengan Kebasaan Larutan",
+ s:"Suatu larutan Natrium Asetat (CH₃COONa) 1,0 M memiliki nilai tetapan hidrolisis Kh = 1,0 × 10⁻⁹.",
+ q:"Nilai pH larutan Natrium Asetat tersebut adalah...",
+ o:["pH = 4,5","pH = 5,0","pH = 8,5","pH = 9,0","pH = 9,5"],k:4,
+ q2:"Jelaskan hubungan matematis antara tetapan hidrolisis (Kh), tetapan ionisasi air (Kw), dan tetapan ionisasi asam asetat (Ka) dalam menentukan konsentrasi [OH⁻]!",
+ a:"Kh = ⟨Kw|Ka⟩ = 10⁻⁹. [OH⁻] = √{Kh × Mg} = √{10⁻⁹ × 1,0} = 10⁻⁴,⁵ ≈ 3,16 × 10⁻⁵ M. pOH = 4,5 sehingga pH = 14 − 4,5 = 9,5.",
+ m:"Mengira nilai Kh sama dengan konsentrasi [OH⁻]."},
+{t:"[H⁺] Larutan NH₄Cl",
+ s:"Larutan Ammonium Klorida (NH₄Cl) 0,40 M disiapkan di laboratorium. Data: Kb NH₃ = 1,0 × 10⁻⁵ dan Kw = 1,0 × 10⁻¹⁴.",
+ q:"Konsentrasi ion [H⁺] hasil hidrolisis larutan NH₄Cl 0,40 M tersebut adalah...",
+ o:["2,0 × 10⁻⁵ M","4,0 × 10⁻⁵ M","2,0 × 10⁻⁹ M","1,0 × 10⁻⁵ M","2,0 × 10⁻³ M"],k:0,
+ q2:"Jelaskan alur perhitungan akar kuadrat yang Anda gunakan untuk menghitung nilai [H⁺] pada Tier 1!",
+ a:"[H⁺] = √{⟨Kw|Kb⟩ × Mg} = √{10⁻⁹ × 0,4} = √{4 × 10⁻¹⁰} = 2,0 × 10⁻⁵ M.",
+ m:"Lupa menarik akar kuadrat dari hasil perkalian Kh × Mg."},
+{t:"Pengenceran Garam Asam Lemah + Basa Lemah",
+ s:"Seorang peneliti mengambil 10 mL larutan Ammonium Asetat (NH₄CH₃COO) 0,1 M (Ka = Kb = 1,8 × 10⁻⁵), lalu mengencerkannya dengan aquades hingga volume 100 mL.",
+ q:"Bagaimanakah nilai pH larutan NH₄CH₃COO setelah dilakukan pengenceran 10 kali lipat tersebut?",
+ o:["Meningkat 1,0 satuan pH","Menurun 1,0 satuan pH","Tetap bernilai 7,0","Bergeser menjadi sangat asam (pH < 3)","Bergeser menjadi sangat basa (pH > 11)"],k:2,
+ q2:"Jelaskan alasan ilmiah mengapa rumus pH larutan garam dari asam lemah dan basa lemah tidak memuat variabel molaritas garam (Mg)!",
+ a:"[H⁺] = √{⟨Kw × Ka|Kb⟩} tidak memuat Mg, sehingga pengenceran tidak mengubah pH (tetap 7,0 karena Ka = Kb).",
+ m:"Mengira pengenceran 10× menggeser pH sebanyak 1 satuan."},
+{t:"Urutan Kebasaan Garam Berdasar Ka",
+ s:"Tiga botol berisi larutan garam 0,1 M: (1) NaF (Ka HF = 6,8 × 10⁻⁴), (2) CH₃COONa (Ka CH₃COOH = 1,8 × 10⁻⁵), dan (3) NaCN (Ka HCN = 4,9 × 10⁻¹⁰).",
+ q:"Urutan ketiga larutan garam tersebut dari pH paling tinggi (paling basa) ke pH paling rendah adalah...",
+ o:["(1) > (2) > (3)","(3) > (2) > (1)","(2) > (1) > (3)","(1) > (3) > (2)","(3) > (1) > (2)"],k:1,
+ q2:"Jelaskan alasan ilmiah mengapa semakin kecil nilai Ka dari asam penyusunnya, justru semakin basa larutan garam terhidrolisis yang dihasilkan!",
+ a:"Ka makin kecil berarti asam makin lemah, sehingga basa konjugasinya (anion) makin kuat dan makin besar Kh = Kw/Ka; anion lebih banyak melepaskan OH⁻. Maka pH NaCN > CH₃COONa > NaF.",
+ m:"Menganggap semakin besar Ka asam, garamnya semakin basa."},
+{t:"Titik Ekuivalen Titrasi NH₃ dengan HCl",
+ s:"Dalam titrasi 25 mL Amonia (NH₃) 0,1 M dengan larutan standar HCl 0,1 M, seluruh mol basa bereaksi tepat habis dengan asam membentuk larutan garam NH₄Cl.",
+ q:"Kondisi pH larutan pada saat titik ekuivalen titrasi tersebut dicapai adalah...",
+ o:["pH = 7,0 (netral)","pH > 7,0 (basa)","pH < 7,0 (asam)","pH = 14,0 (basa kuat)","pH = 0 (asam kuat)"],k:2,
+ q2:"Jelaskan mengapa terdapat miskonsepsi umum bahwa titik ekuivalen selalu bermakna pH netral = 7,0, dan buktikan sifat larutan sebenarnya pada titrasi ini!",
+ a:"Pada titik ekuivalen terbentuk NH₄Cl. Ion NH₄⁺ terhidrolisis melepaskan H⁺ (NH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺), sehingga pH < 7,0. 'Ekuivalen' hanya berarti mol asam = mol basa, bukan pH netral.",
+ m:"Memadankan kata 'ekuivalen' secara mutlak dengan pH netral 7,0."},
+{t:"Garam yang Hanya Mengalami Hidrolisis Kation",
+ s:"Beberapa jenis garam di laboratorium hanya mengalami hidrolisis parsial kation karena kationnya bereaksi dengan air menghasilkan ion H⁺.",
+ q:"Di antara kelompok garam berikut, manakah pasangan garam yang KEDUANYA hanya mengalami hidrolisis kation?",
+ o:["NaCl dan K₂SO₄","CH₃COONa dan HCOOK","NH₄Cl dan Al(NO₃)₃","NH₄CN dan CH₃COONH₄","Na₂CO₃ dan FeCl₃"],k:2,
+ q2:"Jelaskan alasan Anda memilih pasangan garam pada Tier 1 berdasarkan komponen kation dan anion pembentuknya!",
+ a:"NH₄Cl (kation NH₄⁺ terhidrolisis) dan Al(NO₃)₃ (kation Al³⁺ terhidrolisis). Anion Cl⁻ dan NO₃⁻ berasal dari asam kuat sehingga tidak terhidrolisis.",
+ m:"Mengira ion NO₃⁻ terhidrolisis melepaskan ion OH⁻."},
+{t:"Pergeseran Kesetimbangan Hidrolisis Anion",
+ s:"Di dalam larutan Natrium Asetat (CH₃COONa) terjadi kesetimbangan hidrolisis anion:\nCH₃COO⁻(aq) + H₂O(l) ⇌ CH₃COOH(aq) + OH⁻(aq)\nKe dalam larutan tersebut ditambahkan sedikit larutan HCl pekat.",
+ q:"Arah pergeseran kesetimbangan hidrolisis anion setelah penambahan larutan HCl tersebut adalah...",
+ o:["Bergeser ke kanan (membentuk lebih banyak produk CH₃COOH)","Bergeser ke kiri (membentuk lebih banyak pereaksi CH₃COO⁻)","Kesetimbangan terhenti total","Tidak terjadi pergeseran kesetimbangan","Garam Natrium Asetat mengendap"],k:0,
+ q2:"Jelaskan pergeseran kesetimbangan tersebut berdasarkan Asas Le Chatelier ketika ion H⁺ dari HCl bereaksi menetralkan ion OH⁻!",
+ a:"HCl menyuplai H⁺ yang menetralkan OH⁻ hasil hidrolisis (H⁺ + OH⁻ → H₂O). [OH⁻] berkurang, sehingga menurut Asas Le Chatelier kesetimbangan bergeser ke kanan membentuk lebih banyak CH₃COOH.",
+ m:"Menganggap penambahan HCl memicu pengendapan garam."},
+{t:"Sifat Garam NH₄F dari Perbandingan Ka dan Kb",
+ s:"Garam Ammonium Fluorida (NH₄F) terbentuk dari Amonia (NH₃, Kb = 1,8 × 10⁻⁵) dan Asam Fluorida (HF, Ka = 6,8 × 10⁻⁴).",
+ q:"Sifat keasaman larutan garam NH₄F di dalam air adalah...",
+ o:["Asam (pH < 7)","Basa (pH > 7)","Netral (pH = 7)","Amfoter tanpa nilai pH","Basa kuat (pH > 12)"],k:0,
+ q2:"Jelaskan alasan mengapa perbandingan nilai Ka dan Kb menentukan sifat larutan garam dari asam lemah dan basa lemah, serta sebutkan ketidaksamaan nilainya untuk NH₄F!",
+ a:"Sifat larutan ditentukan oleh ion yang hidrolisisnya lebih dominan. Pada NH₄F, Ka HF (6,8 × 10⁻⁴) > Kb NH₃ (1,8 × 10⁻⁵), sehingga hidrolisis kation NH₄⁺ lebih dominan melepaskan H⁺ dan larutan bersifat asam.",
+ m:"Mengabaikan nilai Ka/Kb dan menebak sifat netral."}
+];
+const TOTAL=Q.length;
+const SB_COLS=[["Nama","nama"],["Kelas","kelas"],["Absen","absen"],["Skor","skor"],["Waktu","waktu"]];
+
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+/* fmt(): escape HTML, ubah subskrip/superskrip Unicode -> <sub>/<sup>, dan ubah markup akar/pecahan -> MathML.
+   Markup di data soal:  √{isi akar}   dan   ⟨pembilang|penyebut⟩   (boleh bersarang) */
+const SUPMAP={"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁺":"+","⁻":"−"};
+const SUBRE=/^[\u2080-\u2089]+/, SUPRE=/^[\u2070\u00B9\u00B2\u00B3\u2074-\u2079\u207A\u207B]+(?:,[\u2070\u00B9\u00B2\u00B3\u2074-\u2079]+)*/;
+function fmtT(s){
+  return esc(s)
+    .replace(/[\u2080-\u2089]+/g,m=>"<sub>"+Array.from(m).map(c=>c.charCodeAt(0)-0x2080).join("")+"</sub>")
+    .replace(/[\u2070\u00B9\u00B2\u00B3\u2074-\u2079\u207A\u207B]+(?:,[\u2070\u00B9\u00B2\u00B3\u2074-\u2079]+)*/g,m=>"<sup>"+Array.from(m).map(c=>SUPMAP[c]||c).join("")+"</sup>");
+}
+function endOf(s,i){
+  let d=0,j=s[i]==="√"?i+1:i;
+  for(;j<s.length;j++){
+    if(s[j]==="{"||s[j]==="⟨")d++;
+    else if(s[j]==="}"||s[j]==="⟩"){d--; if(d===0)return j+1;}
+  }
+  return s.length;
+}
+function splitBar(s){
+  let d=0;
+  for(let j=0;j<s.length;j++){
+    if(s[j]==="{"||s[j]==="⟨")d++;
+    else if(s[j]==="}"||s[j]==="⟩")d--;
+    else if(s[j]==="|"&&d===0)return j;
+  }
+  return s.length;
+}
+function mml(s){
+  let i=0,o="";
+  while(i<s.length){
+    const c=s[i], rest=s.slice(i);
+    if(c==="√"&&s[i+1]==="{"){const e=endOf(s,i); o+=`<msqrt><mrow>${mml(s.slice(i+2,e-1))}</mrow></msqrt>`; i=e; continue;}
+    if(c==="⟨"){const e=endOf(s,i), inner=s.slice(i+1,e-1), k=splitBar(inner);
+      o+=`<mfrac><mrow>${mml(inner.slice(0,k))}</mrow><mrow>${mml(inner.slice(k+1))}</mrow></mfrac>`; i=e; continue;}
+    if(/\s/.test(c)){i++;continue;}
+    let m,base;
+    if(m=/^\d+(?:,\d+)?/.exec(rest)) base=`<mn>${m[0]}</mn>`;
+    else if(m=/^[A-Za-z\u03B1-\u03C9\u0391-\u03A9]+/.exec(rest)){
+      const w=m[0], kk=/^([KM])([wabhg])$/.exec(w);
+      base=kk?`<msub><mi>${kk[1]}</mi><mi>${kk[2]}</mi></msub>`:(w.length===1?`<mi>${w}</mi>`:`<mi mathvariant="normal">${w}</mi>`);
+    } else {m=[c]; base=`<mo>${esc(c)}</mo>`;}
+    i+=m[0].length;
+    let sub="",exp="",r;
+    if(r=SUBRE.exec(s.slice(i))){sub=Array.from(r[0]).map(x=>x.charCodeAt(0)-0x2080).join(""); i+=r[0].length;}
+    if(r=SUPRE.exec(s.slice(i))){
+      const t=Array.from(r[0]).map(x=>SUPMAP[x]||x).join(""), mm=/^([+−])?(.*)$/.exec(t);
+      exp=(mm[1]?`<mo>${mm[1]}</mo>`:"")+(mm[2]?`<mn>${mm[2]}</mn>`:""); i+=r[0].length;
+    }
+    if(sub&&exp) base=`<msubsup>${base}<mn>${sub}</mn><mrow>${exp}</mrow></msubsup>`;
+    else if(sub) base=`<msub>${base}<mn>${sub}</mn></msub>`;
+    else if(exp) base=`<msup>${base}<mrow>${exp}</mrow></msup>`;
+    o+=base;
+  }
+  return o;
+}
+function fmt(s){
+  s=String(s); let out="",i=0,m; const re=/√\{|⟨/g;
+  while((m=re.exec(s))){
+    out+=fmtT(s.slice(i,m.index));
+    const e=endOf(s,m.index);
+    out+=`<math>${mml(s.slice(m.index,e))}</math>`;
+    i=e; re.lastIndex=e;
+  }
+  return out+fmtT(s.slice(i));
+}
+const URL_OK=()=>SHEET_URL.indexOf("https://")===0;
+let idx=0,user={};
+const prevBtn=$("prevBtn"),nextBtn=$("nextBtn");
+
+function getUser(){
+  const nama=$("nama").value.trim(),kelas=$("kelas").value.trim(),absen=$("absen").value.trim();
+  if(!nama||!kelas||!absen){alert("⚠️ Mohon lengkapi semua identitas!");return null;}
+  return {nama,kelas,absen};
+}
+function setProgress(){
+  $("progressFill").style.width=((idx+1)/TOTAL*100)+"%";
+  $("progressText").textContent=(idx+1)+" / "+TOTAL;
+  prevBtn.disabled=idx===0;
+  nextBtn.textContent=idx===TOTAL-1?"Selesai ✓":"Selanjutnya →";
+}
+function startQuiz(){
+  const u=getUser(); if(!u)return; user=u;
+  $("loginBox").classList.add("hidden");
+  $("quizBox").classList.remove("hidden");
+  resetState(); idx=0; render();
+}
+function restartQuiz(){
+  idx=0; resetState();
+  $("resultBox").classList.add("hidden");
+  $("loginBox").classList.remove("hidden");
+  ["nama","kelas","absen"].forEach(i=>$(i).value="");
+  window.scrollTo(0,0);
+}
+prevBtn.onclick=()=>{if(idx>0){idx--;render();window.scrollTo(0,0);}};
+nextBtn.onclick=()=>{if(idx<TOTAL-1){idx++;render();window.scrollTo(0,0);}else finish();};
+
+function formatWaktu(){
+  const n=new Date(),p=x=>String(x).padStart(2,"0");
+  return `${n.getDate()}/${n.getMonth()+1}/${n.getFullYear()}, ${p(n.getHours())}.${p(n.getMinutes())}.${p(n.getSeconds())}`;
+}
+function kirim(payload){
+  if(!URL_OK()){console.warn("SHEET_URL belum diisi, skor tidak dikirim.");return;}
+  fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+    .catch(err=>console.warn("Gagal kirim skor:",err));
+  setTimeout(loadScoreboard,1200);
+}
+
+/* ===== SCOREBOARD (JSONP) ===== */
+function jsonp(url,params,onSuccess,onError){
+  const cb="cb_"+Date.now()+Math.floor(Math.random()*1000);
+  const extra=Object.entries(params).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&");
+  const s=document.createElement("script");
+  window[cb]=function(data){try{delete window[cb];}catch(e){} if(s.parentNode)s.parentNode.removeChild(s); onSuccess(data);};
+  s.src=url+"?callback="+cb+(extra?"&"+extra:"")+"&ts="+Date.now();
+  s.onerror=function(){try{delete window[cb];}catch(e){} if(s.parentNode)s.parentNode.removeChild(s); if(onError)onError();};
+  document.body.appendChild(s);
+}
+function sbMsg(t){$("scoreTable").innerHTML=`<tr><td colspan="${SB_COLS.length+1}" style="color:var(--text-secondary)">${t}</td></tr>`;}
+function loadScoreboard(){
+  $("sbHead").innerHTML="<th>No</th>"+SB_COLS.map(c=>`<th>${c[0]}</th>`).join("");
+  if(!URL_OK()){sbMsg("URL Apps Script belum diisi (SHEET_URL).");return;}
+  sbMsg("Memuat data...");
+  jsonp(SHEET_URL,{},function(data){
+    $("lastRefresh").textContent="Update: "+new Date().toLocaleTimeString("id-ID");
+    if(!data||!data.length){sbMsg("Belum ada data");return;}
+    $("scoreTable").innerHTML=data.slice().reverse().map((d,i)=>"<tr><td>"+(i+1)+"</td>"+
+      SB_COLS.map(c=>`<td>${esc(d[c[0]]??d[c[1]]??"")}</td>`).join("")+"</tr>").join("");
+  },function(){sbMsg("Gagal memuat. Klik Refresh.");});
+}
+
+
+/* ===================== STATE & RENDER ===================== */
+let a1=[],a2=[];
+function resetState(){a1=[];a2=[];}
+
+function render(){
+  const q=Q[idx];
+  $("qNo").innerHTML=fmt(`Soal ${idx+1} — ${q.t}`);
+  $("stim").innerHTML=fmt(q.s);
+  $("q1").innerHTML=fmt(q.q);
+  $("q2").innerHTML=fmt(q.q2);
+  const box=$("options"); box.innerHTML="";
+  q.o.forEach((o,i)=>{
+    const b=document.createElement("button");
+    b.className="option-btn"+(a1[idx]===i?" sel":"");
+    b.innerHTML=fmt(String.fromCharCode(65+i)+". "+o);
+    b.onclick=()=>{a1[idx]=i;render();};
+    box.appendChild(b);
+  });
+  $("alasan").value=a2[idx]||"";
+  setProgress();
+  cek();
+}
+/* Wajib: Tier 1 dipilih DAN Tier 2 diisi (min. 3 karakter) sebelum lanjut */
+const lengkap=i=>a1[i]!==undefined&&(a2[i]||"").trim().length>=3;
+function cek(){
+  const ok=lengkap(idx);
+  nextBtn.disabled=!ok;
+  $("hint").textContent=ok?"":(a1[idx]===undefined?"⚠️ Pilih jawaban Tier 1 terlebih dahulu.":"⚠️ Isi alasan Tier 2 terlebih dahulu untuk melanjutkan.");
+}
+
+/* ===================== HASIL ===================== */
+/* Kategori sementara (Tier 2 perlu dinilai guru):
+   PKU/PS* = Tier 1 benar + alasan terisi (guru menilai: PKU=3 / PS=1)
+   PS      = Tier 1 benar, alasan kosong
+   M*      = Tier 1 salah + alasan terisi (indikasi miskonsepsi, verifikasi guru)
+   TPK     = Tier 1 salah, alasan kosong */
+function kategori(ok,ada){return ok?(ada?"PKU/PS*":"PS"):(ada?"M*":"TPK");}
+
+function finish(){
+  const bl=Q.findIndex((q,i)=>!lengkap(i));
+  if(bl>=0){alert(`⚠️ Soal ${bl+1} belum dijawab lengkap (Tier 1 dan Tier 2 wajib diisi).`);idx=bl;render();return;}
+  if(!confirm("Kumpulkan jawaban sekarang? Jawaban tidak dapat diubah setelah dikumpulkan.")) return;
+  let benar=0,terisi=0; const kat=[];
+  Q.forEach((q,i)=>{
+    const ok=a1[i]===q.k, ada=(a2[i]||"").trim().length>=3;
+    if(ok)benar++; if(ada)terisi++; kat.push(kategori(ok,ada));
+  });
+  $("quizBox").classList.add("hidden");
+  $("resultBox").classList.remove("hidden");
+  $("scoreText").textContent=`${benar}/${TOTAL}`;
+  $("scoreMsg").textContent="Jawaban Tier 1 yang benar";
+  const cnt=k=>kat.filter(x=>x===k).length;
+  $("detail").innerHTML=`<div class="note"><strong>ℹ️ Catatan:</strong> Skor di atas baru menghitung <em>Tier 1</em> secara otomatis.
+    Alasan Tier 2 (${terisi}/${TOTAL} terisi) akan dinilai guru: Tier 1 benar + alasan tepat = 3, Tier 1 benar + alasan kurang tepat = 1, Tier 1 salah = 0.
+    <br>Kategori sementara: PKU/PS* = ${cnt("PKU/PS*")}, PS = ${cnt("PS")}, M* = ${cnt("M*")}, TPK = ${cnt("TPK")}.</div>`;
+  const box=$("reviewBox"); box.innerHTML="<h2>📝 Pembahasan</h2>";
+  Q.forEach((q,i)=>{
+    const ok=a1[i]===q.k, div=document.createElement("div");
+    div.className="review-item "+(ok?"correct":"wrong");
+    div.innerHTML=`<strong>Soal ${i+1} — ${fmt(q.t)}</strong>
+<span class="sub"><strong>Tier 1:</strong> ${fmt(q.q)}<br>Jawaban Anda: ${fmt(String.fromCharCode(65+a1[i])+". "+q.o[a1[i]])} ${ok?'<span class="ok">✔ Benar</span>':'<span class="no">✘ Salah</span>'}${ok?"":"<br>Jawaban benar: "+fmt(String.fromCharCode(65+q.k)+". "+q.o[q.k])}</span>
+<span class="sub"><strong>Alasan Anda (Tier 2):</strong> ${fmt((a2[i]||"").trim()||"(kosong)")}</span>
+<span class="sub"><strong>💡 Alasan ilmiah:</strong> ${fmt(q.a)}<br><em>Miskonsepsi yang sering muncul: ${fmt(q.m)}</em></span>`;
+    box.appendChild(div);
+  });
+  kirim({
+    jenis:"two-tier", nama:user.nama, kelas:user.kelas, absen:user.absen,
+    skor:`${benar}/${TOTAL}`,
+    tier1:a1.map(x=>String.fromCharCode(65+x)).join(","),
+    tier2:a2.map(x=>(x||"").trim()),
+    kategori:kat.join(","),
+    waktu:formatWaktu()
+  });
+  window.scrollTo(0,0);
+}
+
+loadScoreboard();
+</script>
+</body>
+</html>
