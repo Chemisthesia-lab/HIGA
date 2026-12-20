@@ -1,0 +1,2793 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simulasi Hidrolisis Garam</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg-primary:#f0f9ff;
+  --bg-secondary:#ffffff;
+  --text-primary:#1e293b;
+  --text-secondary:#64748b;
+  --accent:#06b6d4;
+  --accent-hover:#0891b2;
+  --shadow:rgba(6,182,212,0.15);
+  --amber:#d97706; --amber-l:#fef3c7;
+  --purple:#7c3aed; --purple-l:#ede9fe;
+  --blue:#2563eb; --blue-l:#dbeafe;
+  --teal:#0d9488; --teal-l:#ccfbf1;
+  --red:#dc2626; --red-l:#fee2e2;
+  --green:#16a34a; --green-l:#dcfce7;
+}
+
+body{font-family:'Poppins',sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;}
+
+/* HEADER */
+.header{background:#fff;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;box-shadow:0 2px 8px var(--shadow);z-index:1000;}
+.logo-section{display:flex;align-items:center;gap:.75rem}
+.nav-menu{display:flex;gap:1rem}
+.nav-btn{background:transparent;color:var(--text-primary);border:2px solid var(--accent);padding:.5rem 1.5rem;border-radius:25px;cursor:pointer;font-weight:500;transition:.3s;}
+.nav-btn:hover{background:var(--accent);color:white;transform:translateY(-2px)}
+
+/* CONTAINER */
+.container{max-width:1200px;margin:1.5rem auto 3rem;padding:1.5rem;background:#fff;border-radius:20px;box-shadow:0 4px 20px var(--shadow);}
+h1{text-align:center;color:var(--accent);margin-bottom:.4rem}
+.subtitle{text-align:center;color:var(--text-secondary);margin-bottom:1.5rem;font-size:.95rem}
+
+/* STEP INDICATOR */
+.steps{display:flex;justify-content:center;gap:0;margin-bottom:1.8rem;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:.4rem;padding:.5rem 1rem;border-radius:99px;font-size:.82rem;font-weight:600;color:var(--text-secondary);border:2px solid #e2e8f0;background:#f8fafc;transition:.3s}
+.step.active{background:var(--accent);color:white;border-color:var(--accent);box-shadow:0 3px 12px rgba(6,182,212,.3)}
+.step.done{background:var(--green-l);color:var(--green);border-color:#86efac}
+.step-arrow{color:#cbd5e1;font-size:1rem;margin:0 .3rem}
+
+/* SECTION CARDS */
+.section-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:1.2rem 1.4rem;margin-bottom:1.2rem}
+.section-title{font-size:.8rem;font-weight:700;letter-spacing:.1em;color:var(--text-secondary);text-transform:uppercase;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+
+/* ION GRID */
+.ion-panel-title{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem}
+.ion-btn-grid{display:flex;flex-wrap:wrap;gap:.5rem}
+.ion-btn{
+  background:#fff;border:2px solid #e2e8f0;border-radius:12px;cursor:pointer;
+  padding:.6rem .9rem;min-width:82px;display:flex;flex-direction:column;align-items:center;gap:.12rem;
+  transition:all .2s;box-shadow:0 1px 3px rgba(0,0,0,.05);font-family:'Poppins',sans-serif;
+}
+.ion-btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.ion-btn.cation:hover,.ion-btn.cation-active{border-color:var(--amber);background:var(--amber-l);color:var(--amber);box-shadow:0 2px 10px rgba(217,119,6,.2)}
+.ion-btn.anion:hover,.ion-btn.anion-active{border-color:var(--purple);background:var(--purple-l);color:var(--purple);box-shadow:0 2px 10px rgba(124,58,237,.2)}
+.ion-btn .sym{font-family:'Space Mono',monospace;font-size:1rem;font-weight:700}
+.ion-btn .sub{font-size:.72rem;color:#94a3b8}
+.selector-row{display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:start}
+.plus-center{display:flex;align-items:center;justify-content:center;padding-top:2rem;font-size:2rem;color:#cbd5e1;font-weight:700}
+
+/* ION POPUP MODAL */
+.modal-overlay{
+  position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(15,23,42,.55);z-index:9000;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .25s;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-box{
+  background:#fff;border-radius:22px;padding:2rem;max-width:480px;width:90%;
+  box-shadow:0 20px 60px rgba(0,0,0,.2);transform:scale(.92) translateY(12px);transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+}
+.modal-overlay.open .modal-box{transform:scale(1) translateY(0)}
+.modal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.2rem}
+.modal-sym{font-family:'Space Mono',monospace;font-size:2.2rem;font-weight:700}
+.modal-close{background:#f1f5f9;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:1.1rem;transition:.2s;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:#e2e8f0}
+.modal-badge{display:inline-block;padding:.3rem .9rem;border-radius:99px;font-size:.8rem;font-weight:700;margin-bottom:.9rem}
+.modal-prop{display:grid;grid-template-columns:auto 1fr;gap:.4rem .8rem;font-size:.9rem;margin-bottom:.9rem}
+.modal-prop .lbl{color:#94a3b8;font-weight:500}
+.modal-prop .val{color:var(--text-primary);font-weight:600}
+.modal-reaction{background:#f0f9ff;border-left:4px solid var(--accent);padding:.8rem 1rem;border-radius:10px;font-family:'Space Mono',monospace;font-size:.85rem;line-height:1.7;color:#0f172a}
+.modal-note{background:var(--amber-l);border-radius:10px;padding:.7rem 1rem;font-size:.85rem;margin-top:.8rem;color:#92400e}
+.btn-select-ion{
+  width:100%;margin-top:1rem;padding:.75rem;border:none;border-radius:12px;
+  font-size:1rem;font-weight:700;cursor:pointer;transition:.2s;font-family:'Poppins',sans-serif;
+}
+.btn-select-ion:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+
+/* STAGE: BEAKER + pH */
+.sim-stage{display:grid;grid-template-columns:280px 1fr;gap:1.2rem;align-items:start}
+.beaker-wrap{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:100%}
+.beaker-scene{position:relative;width:100%;height:320px;flex-shrink:0}
+.sim-right{display:flex;flex-direction:column;gap:.75rem}
+#animStage{position:absolute;top:0;right:0;bottom:0;left:0;z-index:3}
+.beaker-svg-el{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.ph-float{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:.65rem 2rem;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.08);min-width:170px}
+.ph-float .lbl{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#94a3b8;font-weight:600}
+.ph-float .typ{font-size:1.1rem;font-weight:700;margin-top:.2rem}
+.ph-bar-wrap{width:100%}
+.ph-bar-track{height:11px;border-radius:99px;background:linear-gradient(to right,#ef4444 0%,#f97316 15%,#eab308 28%,#22c55e 50%,#3b82f6 71%,#8b5cf6 90%,#a855f7 100%);position:relative;margin-bottom:.4rem;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.ph-marker{position:absolute;top:-6px;width:20px;height:20px;background:#fff;border-radius:50%;transform:translateX(-50%);box-shadow:0 0 0 2.5px #475569,0 2px 6px rgba(0,0,0,.2);transition:left .8s cubic-bezier(.34,1.56,.64,1)}
+.ph-scale-nums{display:flex;justify-content:space-between;font-size:.72rem;color:#94a3b8}
+
+/* RIGHT PANEL */
+.right-panel{display:flex;flex-direction:column;gap:1rem}
+.icard{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:.85rem 1rem}
+.icard-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;margin-bottom:.5rem}
+.combine-badge{padding:.6rem 1rem;border-radius:10px;font-weight:800;font-size:.9rem;border:2px solid;text-align:center;font-family:'Poppins',sans-serif;line-height:1.4}
+.pill{display:inline-block;padding:.18rem .6rem;border-radius:99px;font-size:.72rem;font-weight:600}
+.pill-h{background:#fee2e2;color:#dc2626;border:1px solid #fca5a5}
+.pill-s{background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1}
+
+/* EQ BOX */
+.eq{font-family:'Space Mono',monospace;font-size:.8rem;line-height:1.55;color:#0f172a}
+.eq-box-inner{display:flex;flex-direction:row;gap:.5rem;flex-wrap:wrap}
+.eq-step{display:flex;flex-direction:column;gap:.25rem;padding:.6rem .75rem;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;flex:1;min-width:120px}
+.eq-step-header{display:flex;align-items:center;gap:.4rem;margin-bottom:.1rem}
+.eq-num{background:var(--accent);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0}
+.eq-note{font-family:'Poppins',sans-serif;font-size:.78rem;color:#64748b;margin-top:.15rem}
+
+/* INDICATORS */
+.ind-row{display:flex;align-items:center;gap:.65rem;padding:.4rem 0;border-bottom:1px solid #f1f5f9}
+.ind-row:last-child{border-bottom:none}
+.ind-name{flex:1;font-size:.85rem;color:#64748b}
+.ind-swatch{width:34px;height:16px;border-radius:5px;transition:background .6s;border:1px solid rgba(0,0,0,.1);flex-shrink:0}
+.ind-label{min-width:90px;text-align:right;font-family:'Space Mono',monospace;font-size:.78rem;color:#475569}
+
+/* CONCENTRATION SLIDER - removed */
+
+/* ======================
+   DRAG & DROP PREDICTION
+====================== */
+.prediction-section{background:#fff;border:2px solid #e2e8f0;border-radius:18px;padding:1.4rem;margin-top:1.2rem;transition:.4s}
+.prediction-section.active{border-color:var(--accent);box-shadow:0 0 0 3px rgba(6,182,212,.12)}
+.pred-title{font-size:1rem;font-weight:800;color:var(--text-primary);margin-bottom:.3rem}
+.pred-subtitle{font-size:.85rem;color:#64748b;margin-bottom:1.2rem}
+
+.drag-area{display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:start;margin-bottom:1rem}
+.drag-source{background:#f8fafc;border:2px dashed #e2e8f0;border-radius:14px;padding:1rem;min-height:80px}
+.drag-source-title{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;margin-bottom:.7rem}
+.drag-tokens{display:flex;flex-wrap:wrap;gap:.5rem}
+.drag-token{
+  padding:.45rem .9rem;border-radius:10px;font-family:'Space Mono',monospace;font-size:.9rem;font-weight:700;
+  cursor:grab;user-select:none;transition:all .2s;border:2px solid transparent;
+  display:flex;align-items:center;gap:.4rem;
+}
+.drag-token:active{cursor:grabbing;transform:scale(.96)}
+.drag-token.cation-token{background:var(--amber-l);color:var(--amber);border-color:#fcd34d}
+.drag-token.anion-token{background:var(--purple-l);color:var(--purple);border-color:#c4b5fd}
+.drag-token.water-token{background:#e0f2fe;color:#0369a1;border-color:#7dd3fc}
+.drag-token.dragging{opacity:.4;transform:scale(.9)}
+
+.drop-arrow{display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#cbd5e1;padding-top:2rem}
+
+.drop-zone{
+  background:#f0f9ff;border:2px dashed #93c5fd;border-radius:14px;padding:.9rem;
+  min-height:80px;transition:all .25s;
+}
+.drop-zone.drag-over{background:#dbeafe;border-color:var(--blue);border-style:solid;transform:scale(1.02)}
+.drop-zone.correct{background:var(--green-l);border-color:#86efac;border-style:solid}
+.drop-zone.wrong{background:var(--red-l);border-color:#fca5a5;border-style:solid;animation:shake .35s}
+.drop-zone-title{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.6rem}
+.drop-zone-title.cation-c{color:var(--amber)}
+.drop-zone-title.anion-c{color:var(--purple)}
+.drop-tokens{display:flex;flex-wrap:wrap;gap:.5rem;min-height:36px}
+.drop-placeholder{color:#94a3b8;font-size:.82rem;font-style:italic;padding:.3rem 0;display:flex;align-items:center;gap:.4rem}
+
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pulse-green{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.4)}50%{box-shadow:0 0 0 8px rgba(22,163,74,0)}}
+@keyframes bounce-in{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+/* SUBMIT */
+.pred-actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1rem}
+.btn-check{background:var(--accent);color:#fff;border:none;padding:.7rem 1.6rem;border-radius:12px;font-size:.95rem;font-weight:700;cursor:pointer;transition:.2s;font-family:'Poppins',sans-serif}
+.btn-check:hover{background:var(--accent-hover);transform:translateY(-1px)}
+.btn-check:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-reset-pred{background:#f1f5f9;color:#64748b;border:none;padding:.7rem 1.2rem;border-radius:12px;font-size:.9rem;font-weight:600;cursor:pointer;transition:.2s;font-family:'Poppins',sans-serif}
+.btn-reset-pred:hover{background:#e2e8f0}
+
+/* HINT SYSTEM */
+.hint-area{margin-top:1rem;display:flex;flex-direction:column;gap:.7rem}
+.hint-box{
+  padding:.85rem 1rem;border-radius:12px;font-size:.88rem;line-height:1.6;
+  animation:bounce-in .35s;
+}
+.hint-box.level-1{background:#fef9c3;border-left:4px solid #eab308;color:#713f12}
+.hint-box.level-2{background:#ffedd5;border-left:4px solid #f97316;color:#7c2d12}
+.hint-box.level-3{background:var(--blue-l);border-left:4px solid var(--blue);color:#1e3a8a}
+.hint-title{font-weight:700;margin-bottom:.3rem;font-size:.85rem;letter-spacing:.04em}
+
+/* FEEDBACK */
+.feedback-box{
+  padding:1rem 1.2rem;border-radius:14px;margin-top:.8rem;font-size:.95rem;line-height:1.6;
+  animation:bounce-in .4s;
+}
+.feedback-box.success{background:var(--green-l);border:2px solid #86efac;color:#14532d}
+.feedback-box.error{background:var(--red-l);border:2px solid #fca5a5;color:#7f1d1d}
+.feedback-title{font-weight:800;font-size:1rem;margin-bottom:.3rem}
+
+/* BEAKER CLUE ANIMATION */
+.beaker-clue{
+  position:absolute;top:-40px;left:50%;transform:translateX(-50%);
+  background:#1e293b;color:#fff;padding:.4rem .9rem;border-radius:20px;
+  font-size:.78rem;font-weight:600;white-space:nowrap;opacity:0;
+  transition:opacity .4s;pointer-events:none;z-index:10;
+}
+.beaker-clue.show{opacity:1}
+.beaker-clue::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#1e293b}
+
+/* ATTEMPTS COUNTER */
+.attempts-badge{
+  display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .8rem;
+  background:#f1f5f9;border:1px solid #e2e8f0;border-radius:99px;font-size:.82rem;font-weight:600;color:#475569;
+}
+.attempt-dot{width:10px;height:10px;border-radius:50%;background:#e2e8f0;transition:.3s}
+.attempt-dot.used{background:#fca5a5}
+
+/* PARTICLE LEGEND */
+.particle-legend{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin-bottom:.6rem;padding:.4rem .6rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;align-items:center}
+.leg-item{display:flex;align-items:center;gap:.3rem;font-size:.72rem;font-weight:600;color:#475569}
+.leg-dot{width:13px;height:13px;border-radius:50%;flex-shrink:0;border:1.5px solid rgba(0,0,0,.12)}
+.leg-dot.cation{background:var(--amber);border-color:#fcd34d}
+.leg-dot.anion{background:var(--purple);border-color:#c4b5fd}
+.leg-dot.hydronium{background:#ef4444;border-color:#fca5a5;box-shadow:0 0 5px rgba(239,68,68,.4)}
+.leg-dot.hydroxide{background:#3b82f6;border-color:#93c5fd;box-shadow:0 0 5px rgba(59,130,246,.4)}
+
+/* HYDROLYSIS MECHANISM PANEL */
+.mech-panel{background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:11px;padding:.7rem .8rem;margin-top:.65rem}
+.mech-type-tag{display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .65rem;border-radius:99px;font-size:.72rem;font-weight:700;margin-bottom:.6rem;border:1.5px solid transparent}
+.mech-type-tag.no-hydro{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+.mech-type-tag.partial{background:#fef9c3;color:#92400e;border-color:#fde68a}
+.mech-type-tag.total{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.mech-row{display:flex;align-items:center;gap:.45rem;padding:.38rem .5rem;border-radius:7px;margin-bottom:.35rem;font-size:.77rem;font-weight:600;flex-wrap:wrap}
+.mech-row.reacts-row{background:#fff7ed;border:1px solid #fed7aa}
+.mech-row.reacts-row.anion-row{background:#f5f3ff;border-color:#ddd6fe}
+.mech-row.idle-row{background:#fff;border:1px solid #e2e8f0;color:#94a3b8}
+.mech-sym{font-family:'Space Mono',monospace;font-size:.82rem;font-weight:700;min-width:48px}
+.mech-h2o{background:#e0f2fe;color:#0369a1;border-radius:99px;padding:.08rem .42rem;font-family:'Space Mono',monospace;font-size:.7rem;font-weight:700;border:1px solid #bae6fd;white-space:nowrap}
+.mech-arr{color:#94a3b8;font-size:.9rem}
+.mech-prod{font-family:'Space Mono',monospace;font-weight:700;font-size:.8rem}
+.mech-prod.acid{color:#dc2626}
+.mech-prod.base{color:#2563eb}
+
+/* BOTTOM NAV */
+.nav-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-top:2rem}
+.nav-bottom a{background:var(--accent);color:#fff;text-decoration:none;padding:.8rem 1.8rem;border-radius:25px;font-weight:600;transition:.3s;min-width:150px;text-align:center}
+.nav-bottom a:hover{background:var(--accent-hover);transform:translateY(-2px)}
+
+footer{background:#fff;color:#64748b;text-align:center;padding:1.5rem 0;margin-top:3rem;box-shadow:0 -2px 8px var(--shadow)}
+
+/* RESPONSIVE */
+@media(max-width:800px){
+  .sim-stage{grid-template-columns:230px 1fr;gap:.9rem}
+  .beaker-scene{height:290px}
+}
+@media(max-width:700px){
+  .container{padding:1rem}
+  .selector-row{grid-template-columns:1fr;gap:.5rem}
+  .plus-center{padding:.2rem 0;font-size:1.4rem}
+  .ion-btn{min-width:70px;padding:.5rem .6rem}
+  .ion-btn .sym{font-size:.88rem}
+  .drag-area{grid-template-columns:1fr;gap:.7rem}
+  .drop-arrow{display:none}
+  .header{flex-direction:column;gap:.8rem;padding:1rem}
+  .logo-section,.nav-menu{width:100%;justify-content:center}
+  .nav-menu{flex-wrap:wrap}
+  .eq-box-inner{flex-direction:column}
+  .eq-step{min-width:unset}
+  .sim-stage{grid-template-columns:200px 1fr;gap:.7rem}
+  .beaker-scene{height:260px}
+  .ph-float{min-width:120px;padding:.5rem .8rem}
+  .mech-grid{grid-template-columns:1fr}
+}
+@media(max-width:540px){
+  .sim-stage{grid-template-columns:1fr}
+  .beaker-scene{height:240px}
+  .sim-right{margin-top:.5rem}
+  .mol-legend{gap:.3rem .6rem}
+  .mol-leg-item{font-size:.68rem}
+}
+@media(max-width:480px){
+  h1{font-size:1.2rem}
+  .subtitle{font-size:.82rem}
+  .steps{gap:.2rem}
+  .step{font-size:.72rem;padding:.4rem .7rem}
+  .ion-btn{min-width:60px;padding:.45rem .5rem}
+  .ion-btn .sym{font-size:.82rem}
+  .modal-box{padding:1.4rem}
+  .modal-sym{font-size:1.7rem}
+}
+
+/* === RESPONSIVE_GLOBAL_START === */
+html, body { max-width: 100%; overflow-x: hidden; }
+img, video, canvas, iframe { max-width: 100%; height: auto; }
+/* === RESPONSIVE_GLOBAL_END === */
+
+
+/* === NAV_UNIFORM_START === */
+.nav-menu{
+  display:flex;
+  gap:.5rem;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  align-items:center;
+}
+.nav-menu .nav-btn{
+  appearance:none;
+  border:0;
+  cursor:pointer;
+  border-radius:999px;
+  padding:.55rem .95rem;
+  font-size:.95rem !important;
+  font-weight:500 !important;
+  line-height:1.1;
+  white-space:nowrap;
+}
+@media (max-width:600px){
+  .nav-menu{ justify-content:center; }
+  .nav-menu .nav-btn{
+    padding:.5rem .8rem;
+    font-size:.9rem !important;
+  }
+}
+/* === NAV_UNIFORM_END === */
+
+
+/* LEGENDA WARNA */
+.mol-legend{display:flex;flex-wrap:wrap;gap:.4rem .8rem;margin-top:.4rem;padding:.45rem .6rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;width:100%}
+.mol-leg-item{display:flex;align-items:center;gap:.35rem;font-size:.72rem;font-weight:600;color:#475569}
+.mol-leg-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.mol-leg-dot.o-atom{background:#ef4444}
+.mol-leg-dot.h-atom{background:#e2e8f0;border:1px solid #94a3b8}
+.mol-leg-dot.cation-dot{background:#d97706}
+.mol-leg-dot.anion-dot{background:#7c3aed}
+.mol-leg-dot.h3o-dot{background:#f43f5e;box-shadow:0 0 4px rgba(244,63,94,.5)}
+.mol-leg-dot.oh-dot{background:#3b82f6;box-shadow:0 0 4px rgba(59,130,246,.5)}
+.mol-leg-dot.garam-dot{background:#64748b}
+.mol-leg-dot.prod-dot{background:linear-gradient(135deg,#38bdf8 50%,#c084fc 50%)}
+#chemCanvas{position:absolute;top:0;left:0;width:100%;height:100%;cursor:grab;display:block}
+.sim-stage{grid-template-columns:minmax(300px,400px) 1fr}
+.beaker-scene{height:440px}
+@media(max-width:800px){.sim-stage{grid-template-columns:1fr}.beaker-wrap{max-width:420px;margin:0 auto}.beaker-scene{height:400px}}
+@media(max-width:480px){.beaker-scene{height:350px}}
+#chemCanvas:active{cursor:grabbing}
+.molecule-tooltip{position:absolute;display:none;background:rgba(15,23,42,.95);border:1px solid #38bdf8;border-radius:8px;padding:6px 10px;font-size:.72rem;color:#fff;z-index:10;pointer-events:none;transform:translate(-50%,-120%);box-shadow:0 4px 18px rgba(0,0,0,.4);max-width:230px;white-space:normal;line-height:1.35}
+.tooltip-header{font-weight:700;margin-bottom:2px}
+.tooltip-body{font-size:.68rem;color:#cbd5e1}
+
+
+.main-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1.2rem}
+.sim-stage{grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:1.4rem}
+.beaker-scene{height:460px}
+.ph-float{align-self:flex-start}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.drag-token,.ion-btn{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+@media(max-width:800px){.sim-stage{grid-template-columns:minmax(0,1fr)}.beaker-wrap{max-width:380px;margin:0 auto}.beaker-scene{height:420px;height:min(440px,112vw)}}
+.sim-ctrl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center;width:100%}
+.ctrl-btn{background:#fff;color:var(--text-primary);border:2px solid var(--accent);border-radius:99px;padding:.45rem 1rem;min-height:40px;font-family:'Poppins',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:.2s;-webkit-tap-highlight-color:transparent}
+.ctrl-btn:hover{background:var(--accent);color:#fff}
+.ctrl-speed{display:flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:600;color:var(--text-secondary)}
+.ctrl-speed select{min-height:40px;padding:.4rem .6rem;border:2px solid #e2e8f0;border-radius:10px;background:#fff;color:var(--text-primary);font-family:'Poppins',sans-serif;font-size:.82rem;cursor:pointer}
+.salt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem}
+.salt-btn{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;padding:.8rem 1rem;background:#fff;border:2px solid #e2e8f0;border-radius:14px;cursor:pointer;text-align:left;font-family:'Poppins',sans-serif;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.05);-webkit-tap-highlight-color:transparent}
+.salt-btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.1);border-color:var(--accent)}
+.salt-btn.active{border-color:var(--accent);background:#ecfeff;box-shadow:0 0 0 3px rgba(6,182,212,.18)}
+.salt-btn .f{font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--text-primary)}
+.salt-btn .n{font-size:.8rem;color:var(--text-secondary)}
+.salt-tag{display:inline-block;margin-top:.3rem;padding:.15rem .6rem;border-radius:99px;font-size:.72rem;font-weight:600}
+.salt-tag.neutral{background:#dcfce7;color:#15803d}.salt-tag.basic{background:#dbeafe;color:#1d4ed8}
+.salt-tag.acidic{background:#fee2e2;color:#dc2626}.salt-tag.total{background:#ede9fe;color:#6d28d9}
+.salt-info{margin-top:.9rem;padding:.7rem .9rem;background:#fff;border:1px solid #e2e8f0;border-radius:12px;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;font-size:.88rem}
+.salt-eq{font-family:'Space Mono',monospace;font-weight:700}
+.ion-chip{border:2px solid #e2e8f0;background:#f8fafc;border-radius:99px;padding:.3rem .8rem;font-family:'Space Mono',monospace;font-size:.85rem;font-weight:700;cursor:pointer;min-height:36px}
+.ion-chip:hover{border-color:var(--accent)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-section">
+    <img src="logo um rev.png" alt="Logo UM" width="50" height="50">
+  </div>
+  <div class="nav-menu">
+    <button class="nav-btn" onclick="history.back()">← Kembali</button>
+    <button class="nav-btn" onclick="location.href='2Beranda.html'">🏠 Beranda</button>
+    <button class="nav-btn" onclick="location.href='2Profil.html'">👤 Profil</button>
+  </div>
+</div>
+
+<div class="container">
+  <h1>Simulasi Hidrolisis Garam</h1>
+  <p class="subtitle">Pilih garam, amati partikel dalam beaker dan mekanisme hidrolisis, lalu prediksi ion mana yang terhidrolisis.</p>
+
+  <!-- STEP INDICATOR -->
+  <div class="steps">
+    <div class="step active" id="step1">① Pilih Garam</div>
+    <div class="step-arrow">›</div>
+    <div class="step" id="step2">② Amati Simulasi</div>
+    <div class="step-arrow">›</div>
+    <div class="step" id="step3">③ Prediksi &amp; Cek</div>
+  </div>
+
+  <!-- MAIN LAYOUT: selector kiri, simulasi kanan -->
+  <div class="main-grid">
+  <!-- STEP 1: ION SELECTOR -->
+  <div class="section-card" id="selectorCard">
+    <div class="section-title">🧂 Pilih Garam <span style="color:#94a3b8;font-size:.78rem;margin-left:.5rem;text-transform:none;letter-spacing:0">(klik garam untuk memulai simulasi)</span></div>
+    <div class="salt-grid" id="saltGrid"></div>
+    <div class="salt-info" id="saltInfo" style="display:none"></div>
+  </div>
+
+  <!-- STEP 2: SIMULATION STAGE -->
+  <div class="section-card" id="stageCard" style="opacity:.45;pointer-events:none;transition:.4s">
+    <div class="section-title">🔬 Hasil Simulasi</div>
+    <div class="sim-stage">
+
+      <!-- KIRI: Beaker -->
+      <div class="beaker-wrap">
+        <div class="beaker-scene" id="beakerScene" style="position:relative">
+          <div id="animStage" style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:3;overflow:hidden"></div>
+          <svg class="beaker-svg-el" viewBox="0 0 200 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <clipPath id="liqClip"><path d="M20 68 L11 284 Q11 295 23 295 L177 295 Q189 295 189 284 L180 68 Z"/></clipPath>
+              <linearGradient id="liqFade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="white" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="white" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g clip-path="url(#liqClip)">
+              <rect id="liqRect" x="11" y="68" width="178" height="227" fill="rgba(147,197,253,0.2)"/>
+              <rect x="11" y="68" width="178" height="227" fill="url(#liqFade)"/>
+              <path id="waveA" fill="rgba(255,255,255,0.2)"/>
+              <path id="waveB" fill="rgba(255,255,255,0.12)"/>
+            </g>
+            <path d="M20 66 L11 284 Q11 295 23 295 L177 295 Q189 295 189 284 L180 66 Z" stroke="#a8bdd1" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+            <line x1="20" y1="66" x2="180" y2="66" stroke="#a8bdd1" stroke-width="2"/>
+            <path d="M157 66 Q174 56 192 51" stroke="#a8bdd1" stroke-width="2" stroke-linecap="round"/>
+            <path d="M189 108 Q215 108 215 152 Q215 196 189 196" stroke="#a8bdd1" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M29 79 L22 276" stroke="white" stroke-width="6" stroke-opacity="0.18" stroke-linecap="round"/>
+          </svg>
+          <div class="molecule-tooltip" id="moleculeTooltip"><div class="tooltip-header" id="tooltipHeader"></div><div class="tooltip-body" id="tooltipBody"></div></div>
+          <div class="beaker-clue" id="beakerClue"></div>
+        </div>
+        <div class="sim-ctrl">
+          <button type="button" class="ctrl-btn" id="btnPause" onclick="_hydrolysisAnim.toggle()">⏸ Jeda</button>
+          <button type="button" class="ctrl-btn" onclick="_hydrolysisAnim.restart()">↺ Ulangi</button>
+          <label class="ctrl-speed">Kecepatan
+            <select id="speedSel" onchange="_hydrolysisAnim.setSpeed(this.value)">
+              <option value="0.1">0,1× (super lambat)</option>
+              <option value="0.25" selected>0,25× (sangat lambat)</option>
+              <option value="0.5">0,5× (lambat)</option>
+              <option value="1">1× (normal)</option>
+              <option value="1.5">1,5× (cepat)</option>
+            </select>
+          </label>
+        </div>
+        <div class="ph-bar-wrap">
+          <div class="ph-bar-track"><div class="ph-marker" id="phMarker" style="left:50%"></div></div>
+          <div class="ph-scale-nums"><span>0 Asam</span><span>7 Netral</span><span>14 Basa</span></div>
+        </div>
+        <div class="mol-legend" id="molLegend">
+          <div class="mol-leg-item"><div class="mol-leg-dot o-atom"></div>O (oksigen H₂O)</div>
+          <div class="mol-leg-item"><div class="mol-leg-dot h-atom"></div>H (hidrogen H₂O)</div>
+          <div class="mol-leg-item" id="legKation" style="display:none"><div class="mol-leg-dot cation-dot"></div><span id="legKationTxt">Kation</span></div>
+          <div class="mol-leg-item" id="legAnion" style="display:none"><div class="mol-leg-dot anion-dot"></div><span id="legAnionTxt">Anion</span></div>
+          <div class="mol-leg-item" id="legH3O" style="display:none"><div class="mol-leg-dot h3o-dot"></div>H₃O⁺</div>
+          <div class="mol-leg-item" id="legOH" style="display:none"><div class="mol-leg-dot oh-dot"></div>OH⁻</div>
+          <div class="mol-leg-item" id="legProd" style="display:none"><div class="mol-leg-dot prod-dot"></div>Asam/basa konjugat</div>
+        </div>
+      </div>
+
+      <!-- KANAN: Info panel -->
+      <div class="sim-right">
+        <div class="ph-float">
+          <div class="lbl">Sifat Larutan</div>
+          <div class="typ" id="phType" style="color:#94a3b8">Pilih ion dahulu</div>
+        </div>
+        <div class="mech-panel" id="mechPanel" style="display:none">
+          <div id="mechTypeTag"></div>
+          <div id="mechVisual"></div>
+        </div>
+        <div id="indWrap" style="display:none">
+          <div class="icard-label" style="margin-bottom:.4rem">🌈 Indikator Asam-Basa</div>
+          <div class="icard" id="indContainer" style="padding:.6rem .8rem"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> <!-- end main layout -->
+
+  <!-- REAKSI HIDROLISIS - full width -->
+  <div class="section-card" id="reaksiCard" style="opacity:.45;pointer-events:none;transition:.4s;margin-bottom:1.2rem">
+    <div class="section-title">⚗ Reaksi Hidrolisis</div>
+    <div class="icard" id="eqBox" style="background:transparent;border:none;padding:0">
+      <span style="color:#94a3b8;font-size:.85rem">Pilih ion untuk melihat reaksi...</span>
+    </div>
+  </div>
+
+  <!-- STEP 3: DRAG & DROP PREDICTION -->
+  <div class="prediction-section" id="predSection" style="opacity:.4;pointer-events:none;transition:.4s">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.8rem;margin-bottom:1rem">
+      <div>
+        <div class="pred-title">🧠 Prediksi: Ion Mana yang Terhidrolisis?</div>
+        <div class="pred-subtitle">Seret ion ke kolom yang tepat. Ion yang terhidrolisis bereaksi dengan air menghasilkan H⁺ atau OH⁻.</div>
+      </div>
+      <div class="attempts-badge" id="attemptsBadge">
+        <span>Percobaan:</span>
+        <div class="attempt-dot" id="dot1"></div>
+        <div class="attempt-dot" id="dot2"></div>
+        <div class="attempt-dot" id="dot3"></div>
+      </div>
+    </div>
+
+    <div class="drag-area">
+      <!-- Source: available ions -->
+      <div class="drag-source">
+        <div class="drag-source-title">🔵 Ion Tersedia</div>
+        <div class="drag-tokens" id="dragSource"></div>
+      </div>
+
+      <div class="drop-arrow">→</div>
+
+      <!-- Drop targets -->
+      <div style="display:flex;flex-direction:column;gap:.8rem">
+        <div>
+          <div class="drop-zone" id="dropHydrolized" ondragover="onDragOver(event)" ondrop="onDrop(event,'hydrolized')" ondragleave="onDragLeave(event)">
+            <div class="drop-zone-title anion-c">⚡ Terhidrolisis (bereaksi dengan air)</div>
+            <div class="drop-tokens" id="dropHydrolizedTokens">
+              <div class="drop-placeholder">⬅ Seret ion ke sini</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="drop-zone" id="dropSpectator" ondragover="onDragOver(event)" ondrop="onDrop(event,'spectator')" ondragleave="onDragLeave(event)">
+            <div class="drop-zone-title" style="color:#64748b">👁 Spektator (tidak bereaksi)</div>
+            <div class="drop-tokens" id="dropSpectatorTokens">
+              <div class="drop-placeholder">⬅ Seret ion ke sini</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pred-actions">
+      <button class="btn-check" id="btnCheck" onclick="checkAnswer()" disabled>✓ Periksa Jawaban</button>
+      <button class="btn-reset-pred" onclick="resetPrediction()">↺ Ulangi</button>
+    </div>
+
+    <div class="hint-area" id="hintArea"></div>
+    <div id="feedbackBox"></div>
+  </div>
+
+  <div class="nav-bottom">
+    <a href="4Modul 2 Teori.html">⬅️ Kembali ke Teori...</a>
+    <a href="4Modul 4 LKPD.html">Lanjut ke LKPD... ➡️</a>
+  </div>
+</div>
+
+<footer>&copy; 2026 Tsary ▏ Sumari ▏ Departemen Kimia ▏ Universitas Negeri Malang</footer>
+
+<!-- ION POPUP MODAL -->
+<div class="modal-overlay" id="ionModal" onclick="closeModal(event)">
+  <div class="modal-box" id="modalBox">
+    <div class="modal-header">
+      <div>
+        <div class="modal-sym" id="mSym"></div>
+        <div style="font-size:.95rem;color:#64748b;margin-top:.2rem" id="mName"></div>
+      </div>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div id="mBadge"></div>
+    <div class="modal-prop" id="mProp"></div>
+    <div class="modal-reaction" id="mReaction"></div>
+    <div class="modal-note" id="mNote"></div>
+    <button class="btn-select-ion" id="btnSelectIon" onclick="confirmSelectIon()"></button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA IONS
+============================================================ */
+const cations = [
+  {
+    symbol:'Na⁺', name:'Natrium', type:'neutral',
+    label:'Dari basa kuat (NaOH)', color:'#d97706', status:'spectator',
+    reaction:'Na⁺ + H₂O → tidak bereaksi',
+    origin:'NaOH (basa kuat)', charge:'+1',
+    note:'Ion Na⁺ tidak mampu menarik elektron dari air karena Na adalah logam alkali dengan ikatan ionik kuat.',
+    why:'Karena Na⁺ berasal dari basa kuat, ia tidak bereaksi dengan air — disebut ion spektator.'
+  },
+  {
+    symbol:'K⁺', name:'Kalium', type:'neutral',
+    label:'Dari basa kuat (KOH)', color:'#ca8a04', status:'spectator',
+    reaction:'K⁺ + H₂O → tidak bereaksi',
+    origin:'KOH (basa kuat)', charge:'+1',
+    note:'K⁺ juga logam alkali, sama seperti Na⁺, tidak terhidrolisis.',
+    why:'Ion K⁺ adalah spektator — tidak berpengaruh pada pH larutan.'
+  },
+  {
+    symbol:'Ca²⁺', name:'Kalsium', type:'neutral',
+    label:'Dari basa kuat Ca(OH)₂', color:'#b45309', status:'spectator',
+    reaction:'Ca²⁺ + H₂O → tidak bereaksi',
+    origin:'Ca(OH)₂ (basa kuat)', charge:'+2',
+    note:'Ca²⁺ berasal dari basa kuat Ca(OH)₂. Meskipun bermuatan +2, Ca²⁺ tetap spektator karena induknya basa kuat.',
+    why:'Ca²⁺ adalah ion spektator — tidak mengubah pH larutan. Ditemukan dalam pupuk Kalsium Asetat Ca(CH₃COO)₂.'
+  },
+  {
+    symbol:'NH₄⁺', name:'Amonium', type:'weak',
+    label:'Dari basa lemah (NH₃)', color:'#ea580c', status:'hydrolized',
+    reaction:'NH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺',
+    origin:'NH₃ (basa lemah)', charge:'+1',
+    note:'NH₄⁺ adalah asam konjugat dari basa lemah NH₃. Dalam air, ia melepas H⁺ membentuk H₃O⁺.',
+    why:'NH₄⁺ terhidrolisis menghasilkan H₃O⁺ → larutan bersifat ASAM. Ada dalam Pupuk ZA (NH₄)₂SO₄ dan Pupuk DAP (NH₄)₂HPO₄.'
+  },
+  {
+    symbol:'Al³⁺', name:'Aluminium', type:'weak',
+    label:'Dari basa lemah Al(OH)₃', color:'#7c3aed', status:'hydrolized',
+    reaction:'Al³⁺ + 3H₂O ⇌ Al(OH)₃ + 3H⁺',
+    origin:'Al(OH)₃ (basa lemah)', charge:'+3',
+    note:'Al³⁺ memiliki muatan tinggi dan jari-jari kecil, sehingga sangat efektif menarik elektron dari air.',
+    why:'Al³⁺ terhidrolisis kuat menghasilkan H⁺ → larutan sangat asam.'
+  },
+  {
+    symbol:'Fe³⁺', name:'Besi(III)', type:'weak',
+    label:'Dari basa lemah Fe(OH)₃', color:'#92400e', status:'hydrolized',
+    reaction:'Fe³⁺ + 3H₂O ⇌ Fe(OH)₃ + 3H⁺',
+    origin:'Fe(OH)₃ (basa lemah)', charge:'+3',
+    note:'Fe³⁺ mirip Al³⁺, bermuatan +3 sehingga mudah menarik OH dari molekul air.',
+    why:'Fe³⁺ terhidrolisis menghasilkan H⁺ → larutan bersifat asam.'
+  },
+  {
+    symbol:'Cu²⁺', name:'Tembaga(II)', type:'weak',
+    label:'Dari basa lemah Cu(OH)₂', color:'#0e7490', status:'hydrolized',
+    reaction:'Cu²⁺ + 2H₂O ⇌ Cu(OH)₂ + 2H⁺',
+    origin:'Cu(OH)₂ (basa lemah)', charge:'+2',
+    note:'Cu²⁺ adalah kation logam transisi yang bersifat asam Lewis, menarik pasangan elektron dari air.',
+    why:'Cu²⁺ terhidrolisis menghasilkan H⁺ → larutan bersifat asam.'
+  },
+];
+const anions = [
+  {
+    symbol:'Cl⁻', name:'Klorida', type:'neutral',
+    label:'Dari asam kuat (HCl)', color:'#475569', status:'spectator',
+    reaction:'Cl⁻ + H₂O → tidak bereaksi',
+    origin:'HCl (asam kuat)', charge:'−1',
+    note:'Cl⁻ adalah basa konjugat dari asam kuat HCl. Karena asam induknya sangat kuat, Cl⁻ sangat lemah dan tidak bereaksi dengan air.',
+    why:'Cl⁻ adalah ion spektator — tidak mempengaruhi pH larutan.'
+  },
+  {
+    symbol:'NO₃⁻', name:'Nitrat', type:'neutral',
+    label:'Dari asam kuat (HNO₃)', color:'#64748b', status:'spectator',
+    reaction:'NO₃⁻ + H₂O → tidak bereaksi',
+    origin:'HNO₃ (asam kuat)', charge:'−1',
+    note:'NO₃⁻ berasal dari asam kuat HNO₃, sehingga ia sangat stabil dan tidak mau bereaksi dengan air.',
+    why:'NO₃⁻ adalah ion spektator — tidak berpengaruh pada pH larutan. Ada dalam Pupuk Niter KNO₃.'
+  },
+  {
+    symbol:'SO₄²⁻', name:'Sulfat', type:'neutral',
+    label:'Dari asam kuat (H₂SO₄)', color:'#334155', status:'spectator',
+    reaction:'SO₄²⁻ + H₂O → tidak bereaksi',
+    origin:'H₂SO₄ (asam kuat)', charge:'−2',
+    note:'SO₄²⁻ berasal dari asam sulfat yang merupakan asam kuat, sehingga ion konjugatnya sangat lemah dan tidak bereaksi dengan air.',
+    why:'SO₄²⁻ adalah ion spektator — tidak mempengaruhi pH. Ada dalam Pupuk ZA (NH₄)₂SO₄.'
+  },
+  {
+    symbol:'CH₃COO⁻', name:'Asetat', type:'weak',
+    label:'Dari asam lemah (CH₃COOH)', color:'#6d28d9', status:'hydrolized',
+    reaction:'CH₃COO⁻ + H₂O ⇌ CH₃COOH + OH⁻',
+    origin:'CH₃COOH (asam lemah)', charge:'−1',
+    note:'CH₃COO⁻ adalah basa konjugat dari asam asetat yang lemah, sehingga ia cukup kuat untuk mengambil H⁺ dari air.',
+    why:'CH₃COO⁻ terhidrolisis menghasilkan OH⁻ → larutan bersifat BASA. Ada dalam Pupuk Kalsium Asetat Ca(CH₃COO)₂.'
+  },
+  {
+    symbol:'HPO₄²⁻', name:'Hidrogen Fosfat', type:'weak',
+    label:'Dari asam lemah H₃PO₄', color:'#0f766e', status:'hydrolized',
+    reaction:'HPO₄²⁻ + H₂O ⇌ H₂PO₄⁻ + OH⁻',
+    origin:'H₃PO₄ (asam lemah)', charge:'−2',
+    note:'HPO₄²⁻ adalah anion dari asam fosfat yang lemah. Ia masih dapat menerima proton dari air menghasilkan OH⁻.',
+    why:'HPO₄²⁻ terhidrolisis menghasilkan OH⁻ → larutan bersifat BASA. Ada dalam Pupuk DAP (NH₄)₂HPO₄.'
+  },
+  {
+    symbol:'H₂PO₄⁻', name:'Dihidrogen Fosfat', type:'weak',
+    label:'Dari asam lemah H₃PO₄', color:'#166534', status:'hydrolized',
+    reaction:'H₂PO₄⁻ + H₂O ⇌ H₃PO₄ + OH⁻',
+    origin:'H₃PO₄ (asam lemah)', charge:'−1',
+    note:'H₂PO₄⁻ berasal dari asam fosfat yang lemah. Meski ionisasinya kecil, ia masih sedikit terhidrolisis dalam air.',
+    why:'H₂PO₄⁻ terhidrolisis lemah menghasilkan OH⁻ → larutan sedikit basa/netral. Ada dalam Pupuk TSP Ca(H₂PO₄)₂.'
+  },
+  {
+    symbol:'CO₃²⁻', name:'Karbonat', type:'weak',
+    label:'Dari asam lemah (H₂CO₃)', color:'#047857', status:'hydrolized',
+    reaction:'CO₃²⁻ + H₂O ⇌ HCO₃⁻ + OH⁻',
+    origin:'H₂CO₃ (asam lemah)', charge:'−2',
+    note:'CO₃²⁻ bermuatan −2 dan merupakan basa yang cukup kuat untuk menerima proton dari air.',
+    why:'CO₃²⁻ terhidrolisis menghasilkan OH⁻ → larutan bersifat basa.'
+  },
+  {
+    symbol:'CN⁻', name:'Sianida', type:'weak',
+    label:'Dari asam lemah (HCN)', color:'#7c3aed', status:'hydrolized',
+    reaction:'CN⁻ + H₂O ⇌ HCN + OH⁻',
+    origin:'HCN (asam lemah)', charge:'−1',
+    note:'CN⁻ adalah basa yang cukup kuat (Kb cukup besar) sehingga dapat bereaksi dengan air.',
+    why:'CN⁻ terhidrolisis menghasilkan OH⁻ → larutan bersifat basa.'
+  },
+  {
+    symbol:'F⁻', name:'Fluorida', type:'weak',
+    label:'Dari asam lemah (HF)', color:'#1d4ed8', status:'hydrolized',
+    reaction:'F⁻ + H₂O ⇌ HF + OH⁻',
+    origin:'HF (asam lemah)', charge:'−1',
+    note:'Meskipun F adalah elektronegatif, HF adalah asam lemah karena ikatan H-F sangat kuat. F⁻ masih dapat menerima proton dari air.',
+    why:'F⁻ terhidrolisis menghasilkan OH⁻ → larutan bersifat basa.'
+  },
+];
+
+const SIM_IONS={cations: {
+    Na: {
+      id: "Na",
+      formula: "Na⁺",
+      name: "Natrium",
+      charge: 1,
+      source: "NaOH (Basa Kuat)",
+      sourceType: "strong",
+      hydrolyzes: false,
+      color: "#f59e0b",
+      radius: 12,
+      desc: "Kation dari basa kuat. Memiliki afinitas yang sangat rendah terhadap OH⁻ sehingga TIDAK dapat memecah ikatan molekul H₂O.",
+      rxnHtml: "Na⁺(aq) + H₂O(l) &rarr; <em>(Tidak Bereaksi)</em>"
+    },
+    K: {
+      id: "K",
+      formula: "K⁺",
+      name: "Kalium",
+      charge: 1,
+      source: "KOH (Basa Kuat)",
+      sourceType: "strong",
+      hydrolyzes: false,
+      color: "#fb923c",
+      radius: 14,
+      desc: "Kation dari basa kuat golongan alkali. Stabil dalam air dan hanya mengalami hidrasi tanpa reaksi kimia.",
+      rxnHtml: "K⁺(aq) + H₂O(l) &rarr; <em>(Tidak Bereaksi)</em>"
+    },
+    NH4: {
+      id: "NH4",
+      formula: "NH₄⁺",
+      name: "Amonium",
+      charge: 1,
+      source: "NH₃ / NH₄OH (Basa Lemah)",
+      sourceType: "weak",
+      hydrolyzes: true,
+      color: "#06b6d4",
+      radius: 14,
+      desc: "Asam konjugat dari basa lemah NH₃. Mampu mentransfer proton (H⁺) ke molekul H₂O, menghasilkan ion hidronium (H₃O⁺) sehingga larutan bersifat ASAM.",
+      productFormula: "NH₃",
+      productName: "Amonia (NH₃)",
+      rxnHtml: "NH₄⁺(aq) + H₂O(l) &rightleftharpoons; NH₃(aq) + H₃O⁺(aq)"
+    },
+    Ca: {
+      id: "Ca",
+      formula: "Ca²⁺",
+      name: "Kalsium",
+      charge: 2,
+      source: "Ca(OH)₂ (Basa Kuat)",
+      sourceType: "strong",
+      hydrolyzes: false,
+      color: "#eab308",
+      radius: 15,
+      desc: "Kation bervalensi 2 dari basa kuat. Tidak terhidrolisis dalam larutan encer.",
+      rxnHtml: "Ca²⁺(aq) + H₂O(l) &rarr; <em>(Tidak Bereaksi)</em>"
+    },
+    Al: {
+      id: "Al",
+      formula: "Al³⁺",
+      name: "Aluminium",
+      charge: 3,
+      source: "Al(OH)₃ (Basa Lemah)",
+      sourceType: "weak",
+      hydrolyzes: true,
+      color: "#38bdf8",
+      radius: 13,
+      desc: "Kation bervalensi 3 berkerapatan muatan tinggi. Menarik pasangan elektron O pada H₂O dan melepaskan H⁺ (hidrolisis kation asam).",
+      productFormula: "Al(OH)²⁺",
+      productName: "Kompleks Al-Hidroksi",
+      rxnHtml: "Al³⁺(aq) + 3H₂O(l) &rightleftharpoons; Al(OH)₃(s) + 3H⁺(aq)"
+    }
+  },
+
+  anions: {
+    Cl: {
+      id: "Cl",
+      formula: "Cl⁻",
+      name: "Klorida",
+      charge: -1,
+      source: "HCl (Asam Kuat)",
+      sourceType: "strong",
+      hydrolyzes: false,
+      color: "#10b981",
+      radius: 14,
+      desc: "Basa konjugat yang sangat lemah dari asam kuat HCl. Tidak mampu menarik proton H⁺ dari H₂O.",
+      rxnHtml: "Cl⁻(aq) + H₂O(l) &rarr; <em>(Tidak Bereaksi)</em>"
+    },
+    NO3: {
+      id: "NO3",
+      formula: "NO₃⁻",
+      name: "Nitrat",
+      charge: -1,
+      source: "HNO₃ (Asam Kuat)",
+      sourceType: "strong",
+      hydrolyzes: false,
+      color: "#34d399",
+      radius: 15,
+      desc: "Anion dari asam kuat HNO₃. Muatan tersebar secara resonansi sehingga afinitas terhadap proton sangat lemah, tidak terhidrolisis.",
+      rxnHtml: "NO₃⁻(aq) + H₂O(l) &rarr; <em>(Tidak Bereaksi)</em>"
+    },
+    CH3COO: {
+      id: "CH3COO",
+      formula: "CH₃COO⁻",
+      name: "Asetat",
+      charge: -1,
+      source: "CH₃COOH (Asam Lemah)",
+      sourceType: "weak",
+      hydrolyzes: true,
+      color: "#a855f7",
+      radius: 16,
+      desc: "Basa konjugat dari asam lemah asam asetat. Mampu merebut proton (H⁺) dari molekul air H₂O, melepaskan ion OH⁻ sehingga larutan bersifat BASA.",
+      productFormula: "CH₃COOH",
+      productName: "Asam Asetat (CH₃COOH)",
+      rxnHtml: "CH₃COO⁻(aq) + H₂O(l) &rightleftharpoons; CH₃COOH(aq) + OH⁻(aq)"
+    },
+    CN: {
+      id: "CN",
+      formula: "CN⁻",
+      name: "Sianida",
+      charge: -1,
+      source: "HCN (Asam Lemah)",
+      sourceType: "weak",
+      hydrolyzes: true,
+      color: "#c084fc",
+      radius: 13,
+      desc: "Basa konjugat dari asam sangat lemah HCN. Bereaksi dengan molekul air membentuk HCN dan menghasilkan ion hidroksida OH⁻ (basa kuat).",
+      productFormula: "HCN",
+      productName: "Asam Sianida (HCN)",
+      rxnHtml: "CN⁻(aq) + H₂O(l) &rightleftharpoons; HCN(aq) + OH⁻(aq)"
+    },
+    F: {
+      id: "F",
+      formula: "F⁻",
+      name: "Fluorida",
+      charge: -1,
+      source: "HF (Asam Lemah)",
+      sourceType: "weak",
+      hydrolyzes: true,
+      color: "#818cf8",
+      radius: 12,
+      desc: "Anion berkerapatan muatan tinggi dari asam lemah HF. Mampu mengikat H⁺ dari air dan melepaskan OH⁻.",
+      productFormula: "HF",
+      productName: "Asam Fluorida (HF)",
+      rxnHtml: "F⁻(aq) + H₂O(l) &rightleftharpoons; HF(aq) + OH⁻(aq)"
+    }
+  }};
+(function(){
+  const clean=h=>h.replace(/&rarr;/g,'→').replace(/&rightleftharpoons;/g,'⇌').replace(/<[^>]+>/g,'').replace(/\((aq|l|s)\)/g,'').replace('(Tidak Bereaksi)','tidak bereaksi');
+  const build=(arr,key,cat)=>{
+    const old=arr.slice();arr.length=0;
+    Object.values(SIM_IONS[key]).forEach(s=>{
+      const o=old.find(x=>x.symbol===s.formula)||{},weak=s.sourceType==='weak';
+      arr.push({symbol:s.formula,name:s.name,type:weak?'weak':'neutral',
+        label:o.label||('Dari '+s.source),color:s.color,ui:o.color||s.color,radius:s.radius,
+        status:s.hydrolyzes?'hydrolized':'spectator',reaction:clean(s.rxnHtml),origin:s.source,
+        charge:(s.charge>0?'+':'−')+Math.abs(s.charge),note:s.desc,
+        why:o.why||(s.hydrolyzes?s.symbol+' terhidrolisis → larutan '+(cat?'ASAM':'BASA')+'.':s.symbol+' adalah ion spektator.'),
+        productFormula:s.productFormula});
+    });
+  };
+  build(cations,'cations',true);build(anions,'anions',false);
+})();
+const phMap = {neutral:{neutral:7.0,weak:9.5},weak:{neutral:4.5,weak:7.0}};
+const liqRGB = {acid:[248,113,113],neutral:[110,231,183],basic:[96,165,250]};
+const indicators = [
+  {name:'Lakmus',        ranges:[{max:7,color:'#ef4444',label:'Merah (Asam)'},{max:7.1,color:'#a855f7',label:'Ungu (Netral)'},{max:14,color:'#3b82f6',label:'Biru (Basa)'}]},
+  {name:'Ind. Universal',ranges:[{max:3,color:'#dc2626',label:'Merah'},{max:5,color:'#ea580c',label:'Oranye'},{max:6,color:'#ca8a04',label:'Kuning'},{max:7.5,color:'#16a34a',label:'Hijau'},{max:10,color:'#2563eb',label:'Biru'},{max:14,color:'#7c3aed',label:'Ungu'}]},
+  {name:'Fenolftalein',  ranges:[{max:8.2,color:'#f3f4f6',label:'Tak berwarna'},{max:14,color:'#f472b6',label:'Merah muda'}]},
+  {name:'Metil Jingga',  ranges:[{max:3.1,color:'#ef4444',label:'Merah'},{max:4.4,color:'#fb923c',label:'Jingga'},{max:14,color:'#fbbf24',label:'Kuning'}]},
+];
+
+/* ============================================================
+   STATE
+============================================================ */
+let selCation=null, selAnion=null;
+let pendingIon=null, pendingKind=null;
+let predState={placed:{},attempts:0,done:false};
+let _scTimer=null, _waveId=null, _waveT=0;
+const SVG_W=200, SVG_H=300, LX1=14, LY1=70, LX2=186, LY2=292;
+
+/* ============================================================
+   WAVE ANIMASI PERMUKAAN AIR
+============================================================ */
+function animWave(t){
+  const wA=document.getElementById('waveA'),wB=document.getElementById('waveB');
+  if(!wA||!wB)return;
+  const amp=3.5,y0=LY1,x1=LX1,x2=LX2;
+  function path(a,f,ph){
+    let d=`M${x1} ${y0+a}`;
+    for(let x=x1;x<=x2;x+=3){const p=(x-x1)/(x2-x1);const y=y0+Math.sin(p*Math.PI*f+ph)*a+a*.6;d+=` L${x} ${y}`;}
+    return d+` L${x2} ${y0} L${x1} ${y0} Z`;
+  }
+  wA.setAttribute('d',path(amp,2.8,t*.04));
+  wB.setAttribute('d',path(amp*.6,3.6,-t*.03+1.5));
+}
+function startWave(){
+  cancelAnimationFrame(_waveId);
+  (function wf(){_waveT++;animWave(_waveT);_waveId=requestAnimationFrame(wf);})();
+}
+function setLiquid(rgb,a=0.25){const el=document.getElementById('liqRect');if(el)el.setAttribute('fill',`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`)}
+function sizeCanvas(){}
+
+
+/* ============================================================
+   VISUALISASI PARTIKEL — mesin dari "code simulasi", disesuaikan ke beaker template
+   ============================================================ */
+const CHEMISTRY_DATA={presets:{nacl:{}},cations:{Na:{}},anions:{Cl:{}}}; /* placeholder untuk constructor */
+class ChemSimulation {
+  constructor(canvasId) {
+    this.canvas = document.getElementById(canvasId);
+    this.ctx = this.canvas.getContext('2d');
+    
+    this.dpr = window.devicePixelRatio || 1;
+    this.width = 0;
+    this.height = 0;
+    this.liquidTop = 0;
+
+    this.isPlaying = true;
+    this.speed = 1.0;
+    this.currentPhase = 1;
+    this.currentSalt = CHEMISTRY_DATA.presets.nacl;
+    this.cationConfig = CHEMISTRY_DATA.cations.Na;
+    this.anionConfig = CHEMISTRY_DATA.anions.Cl;
+
+    this.waterMolecules = [];
+    this.cations = [];
+    this.anions = [];
+    this.products = [];
+    this.saltCrystals = [];
+    this.reactionEffects = [];
+    this.flyingProtons = [];
+    this.reactionCooldown = 0;
+    this.nonReactiveHaloCooldown = 0;
+
+    this.showLabels = true;
+    this.showDipoles = true;
+    this.slowMoOnReaction = true;
+    this.slowMoTimer = 0;
+
+    this.draggedEntity = null;
+    this.hoveredEntity = null;
+    this.mouse = { x: -100, y: -100, isDown: false };
+
+    this.onStateChange = null;
+    this.onReactionEvent = null;
+
+    this.initCanvasSize();
+    this.initEventListeners();
+    this.resetToPureWater();
+    this.animate = this.animate.bind(this);
+    requestAnimationFrame(this.animate);
+  }
+
+  initCanvasSize() {
+    const rect = this.canvas.parentElement.getBoundingClientRect();
+    this.width = rect.width > 50 ? rect.width : 850;
+    this.height = rect.height > 50 ? rect.height : 580;
+
+    this.canvas.width = this.width * this.dpr;
+    this.canvas.height = this.height * this.dpr;
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+    this.liquidTop = this.height * 0.18;
+  }
+
+  handleResize() {
+    this.initCanvasSize();
+    [...this.waterMolecules, ...this.cations, ...this.anions, ...this.products].forEach(p => {
+      p.x = Math.max(25, Math.min(this.width - 25, p.x));
+      p.y = Math.max(this.liquidTop + 25, Math.min(this.height - 25, p.y));
+    });
+  }
+
+  initEventListeners() {
+    window.addEventListener('resize', () => this.handleResize());
+
+    const getPos = (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    };
+
+    this.canvas.addEventListener('mousedown', (e) => {
+      const pos = getPos(e);
+      this.mouse.x = pos.x;
+      this.mouse.y = pos.y;
+      this.mouse.isDown = true;
+      this.draggedEntity = this.findEntityAt(pos.x, pos.y);
+    });
+
+    this.canvas.addEventListener('mousemove', (e) => {
+      const pos = getPos(e);
+      this.mouse.x = pos.x;
+      this.mouse.y = pos.y;
+
+      if (this.draggedEntity) {
+        this.draggedEntity.x = pos.x;
+        this.draggedEntity.y = Math.max(this.liquidTop + 15, Math.min(this.height - 15, pos.y));
+        this.draggedEntity.vx = 0;
+        this.draggedEntity.vy = 0;
+      } else {
+        this.hoveredEntity = this.findEntityAt(pos.x, pos.y);
+        this.updateTooltip(this.hoveredEntity, pos.x, pos.y);
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      this.mouse.isDown = false;
+      this.draggedEntity = null;
+    });
+
+    this.canvas.addEventListener('mouseleave', () => {
+      this.mouse.isDown = false;
+      this.draggedEntity = null;
+      this.hoveredEntity = null;
+      this.hideTooltip();
+    });
+  }
+
+  findEntityAt(x, y) {
+    const all = [...this.cations, ...this.anions, ...this.products, ...this.waterMolecules];
+    for (let i = all.length - 1; i >= 0; i--) {
+      const e = all[i];
+      const dist = Math.hypot(e.x - x, e.y - y);
+      if (dist <= (e.radius || 18) + 6) {
+        return e;
+      }
+    }
+    return null;
+  }
+
+  updateTooltip(entity, mouseX, mouseY) {
+    const tooltip = document.getElementById('moleculeTooltip');
+    const header = document.getElementById('tooltipHeader');
+    const body = document.getElementById('tooltipBody');
+
+    if (!tooltip || !entity) {
+      if (tooltip) tooltip.style.display = 'none';
+      return;
+    }
+
+    tooltip.style.display = 'block';
+    tooltip.style.left = `${mouseX}px`;
+    tooltip.style.top = `${mouseY - 15}px`;
+
+    if (entity.type === 'h2o') {
+      header.textContent = 'Molekul Air (H₂O)';
+      header.style.color = '#ef4444';
+      body.innerHTML = `Bentuk bengkok (&sim;104.5&deg;). Kutub O bermuatan parsial (&delta;&minus;), 2 kutub H bermuatan (&delta;&plus;).`;
+    } else if (entity.type === 'cation') {
+      header.textContent = `Kation: ${entity.formula}`;
+      header.style.color = entity.color;
+      body.innerHTML = `Muatan: +${entity.charge} &bull; Asal: ${entity.source}<br><em>${entity.hydrolyzes ? 'Dapat terhidrolisis (bereaksi)' : 'Stabil, tidak bereaksi dengan air'}</em>`;
+    } else if (entity.type === 'anion') {
+      header.textContent = `Anion: ${entity.formula}`;
+      header.style.color = entity.color;
+      body.innerHTML = `Muatan: ${entity.charge} &bull; Asal: ${entity.source}<br><em>${entity.hydrolyzes ? 'Dapat terhidrolisis (bereaksi)' : 'Stabil, tidak bereaksi dengan air'}</em>`;
+    } else if (entity.type === 'oh') {
+      header.textContent = 'Ion Hidroksida (OH⁻)';
+      header.style.color = '#3b82f6';
+      body.innerHTML = `Terbentuk akibat anion merebut H⁺ dari H₂O. <strong>Menyebabkan larutan BASA (pH > 7)</strong>.`;
+    } else if (entity.type === 'h3o') {
+      header.textContent = 'Ion Hidronium (H₃O⁺)';
+      header.style.color = '#f43f5e';
+      body.innerHTML = `Terbentuk akibat kation mentransfer H⁺ ke H₂O. <strong>Menyebabkan larutan ASAM (pH < 7)</strong>.`;
+    } else if (entity.type === 'neutral_acid') {
+      header.textContent = `Molekul Asam Netral (${entity.formula})`;
+      header.style.color = '#c084fc';
+      body.innerHTML = `Hasil penggabungan anion dengan proton H⁺ dari air.`;
+    } else if (entity.type === 'neutral_base') {
+      header.textContent = `Molekul Basa Netral (${entity.formula})`;
+      header.style.color = '#38bdf8';
+      body.innerHTML = `Sisa kation setelah mendonorkan H⁺ ke air.`;
+    }
+  }
+
+  hideTooltip() {
+    const tooltip = document.getElementById('moleculeTooltip');
+    if (tooltip) tooltip.style.display = 'none';
+  }
+
+  resetToPureWater() {
+    this.currentPhase = 1;
+    this.waterMolecules = [];
+    this.cations = [];
+    this.anions = [];
+    this.products = [];
+    this.saltCrystals = [];
+    this.reactionEffects = [];
+    this.flyingProtons = [];
+    this.reactionCooldown = 0;
+    this.nonReactiveHaloCooldown = 0;
+    this.slowMoTimer = 0;
+
+    const count = 9;
+    for (let i = 0; i < count; i++) {
+      this.waterMolecules.push(this.createWaterMolecule());
+    }
+
+    this.notifyState();
+  }
+
+  createWaterMolecule(x, y) {
+    const margin = 40;
+    const posX = x !== undefined ? x : margin + Math.random() * (this.width - margin * 2);
+    const posY = y !== undefined ? y : (this.liquidTop + 30) + Math.random() * (this.height - this.liquidTop - 60);
+
+    return {
+      type: 'h2o',
+      x: posX,
+      y: posY,
+      vx: (Math.random() - 0.5) * 1.2,
+      vy: (Math.random() - 0.5) * 1.2,
+      angle: Math.random() * Math.PI * 2,
+      angularVelocity: (Math.random() - 0.5) * 0.04,
+      oxygenRadius: 10,
+      hydrogenRadius: 5.5,
+      bondDistance: 13,
+      bondAngle: 1.824,
+      radius: 17,
+      state: 'intact'
+    };
+  }
+
+  mixSalt(saltConfig, customCation = null, customAnion = null) {
+    if (customCation && customAnion) {
+      this.cationConfig = customCation;
+      this.anionConfig = customAnion;
+      this.currentSalt = {
+        formula: `${customCation.formula}${customAnion.formula}`.replace(/[\+\-]/g, ''),
+        name: `Kombinasi ${customCation.name} ${customAnion.name}`,
+        cationId: customCation.id,
+        anionId: customAnion.id,
+        hydrolysisType: (customCation.hydrolyzes && customAnion.hydrolyzes) ? "Hidrolisis Total" :
+                        (customCation.hydrolyzes) ? "Hidrolisis Kation (Asam)" :
+                        (customAnion.hydrolyzes) ? "Hidrolisis Anion (Basa)" : "Tidak Terhidrolisis",
+        ph: (customCation.hydrolyzes && customAnion.hydrolyzes) ? 7.00 :
+            (customCation.hydrolyzes) ? 5.12 :
+            (customAnion.hydrolyzes) ? 8.87 : 7.00
+      };
+    } else {
+      this.currentSalt = saltConfig;
+      this.cationConfig = CHEMISTRY_DATA.cations[saltConfig.cationId];
+      this.anionConfig = CHEMISTRY_DATA.anions[saltConfig.anionId];
+    }
+
+    this.cations = [];
+    this.anions = [];
+    this.products = [];
+    this.saltCrystals = [];
+
+    this.currentPhase = 2;
+    this.spawnFallingSaltLattice();
+    this.notifyState();
+  }
+
+  spawnFallingSaltLattice() {
+    const centerX = this.width * 0.48;
+    const startY = 35;
+    const spacing = 18;
+
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 4; col++) {
+        const isCation = (row + col) % 2 === 0;
+        const config = isCation ? this.cationConfig : this.anionConfig;
+        
+        this.saltCrystals.push({
+          type: isCation ? 'cation' : 'anion',
+          formula: config.formula,
+          charge: config.charge,
+          source: config.source,
+          hydrolyzes: config.hydrolyzes,
+          color: config.color,
+          radius: config.radius || 13,
+          x: centerX + (col - 1.5) * spacing + (Math.random() - 0.5) * 4,
+          y: startY + row * spacing,
+          vx: (Math.random() - 0.5) * 0.6,
+          vy: 2.5 + Math.random() * 0.5,
+          isBoundInCrystal: true,
+          hasReacted: false
+        });
+      }
+    }
+  }
+
+  update() {
+    if (!this.isPlaying) return;
+
+    let effSpeed = this.speed;
+    if (this.slowMoTimer > 0) {
+      effSpeed *= 0.4;
+      this.slowMoTimer--;
+    }
+
+    // 1. Molekul Air
+    for (let i = 0; i < this.waterMolecules.length; i++) {
+      const w = this.waterMolecules[i];
+      if (w === this.draggedEntity) continue;
+
+      w.x += w.vx * effSpeed;
+      w.y += w.vy * effSpeed;
+      w.angle += w.angularVelocity * effSpeed;
+
+      w.vx += (Math.random() - 0.5) * 0.15;
+      w.vy += (Math.random() - 0.5) * 0.15;
+      w.vx *= 0.985;
+      w.vy *= 0.985;
+
+      this.constrainToBeaker(w, w.radius);
+    }
+
+    // 2. Garam Jatuh
+    if (this.currentPhase === 2) {
+      let anyInWater = false;
+      for (let i = 0; i < this.saltCrystals.length; i++) {
+        const sc = this.saltCrystals[i];
+        sc.y += sc.vy * effSpeed;
+        sc.x += sc.vx * effSpeed;
+
+        if (sc.y >= this.liquidTop + 10) {
+          anyInWater = true;
+        }
+      }
+
+      if (anyInWater) {
+        this.dissociateCrystals();
+      }
+    }
+
+    // 3. Ion Terdisosiasi
+    this.updateIons(this.cations, effSpeed);
+    this.updateIons(this.anions, effSpeed);
+    this.updateIons(this.products, effSpeed);
+
+    // 4. Reaksi & Interaksi
+    if (this.currentPhase >= 3) {
+      this.checkHydrolysisReactions();
+    }
+
+    // Update Proton Terbang
+    for (let i = this.flyingProtons.length - 1; i >= 0; i--) {
+      const fp = this.flyingProtons[i];
+      fp.progress += 0.022 * effSpeed;
+      fp.x = fp.startX + (fp.targetX - fp.startX) * fp.progress;
+      fp.y = fp.startY + (fp.targetY - fp.startY) * fp.progress;
+
+      if (Math.random() < 0.5) {
+        this.reactionEffects.push({
+          x: fp.x,
+          y: fp.y,
+          radius: 3,
+          maxRadius: 12,
+          opacity: 0.7,
+          color: fp.color || '#ffffff'
+        });
+      }
+
+      if (fp.progress >= 1.0) {
+        if (fp.onComplete) fp.onComplete();
+        this.flyingProtons.splice(i, 1);
+      }
+    }
+
+    if (this.reactionCooldown > 0) this.reactionCooldown--;
+    if (this.nonReactiveHaloCooldown > 0) this.nonReactiveHaloCooldown--;
+
+    // 5. Partikel Efek Reaksi
+    for (let i = this.reactionEffects.length - 1; i >= 0; i--) {
+      const eff = this.reactionEffects[i];
+      eff.radius += 1.8 * effSpeed;
+      eff.opacity -= 0.035 * effSpeed;
+      if (eff.opacity <= 0) {
+        this.reactionEffects.splice(i, 1);
+      }
+    }
+  }
+
+  dissociateCrystals() {
+    this.currentPhase = 3;
+    for (const c of this.saltCrystals) {
+      c.isBoundInCrystal = false;
+      c.vy = (Math.random() - 0.2) * 1.5;
+      c.vx = (Math.random() - 0.5) * 3.0;
+
+      if (c.type === 'cation') {
+        this.cations.push(c);
+      } else {
+        this.anions.push(c);
+      }
+    }
+    this.saltCrystals = [];
+
+    this.reactionEffects.push({
+      x: this.width * 0.48,
+      y: this.liquidTop,
+      radius: 5,
+      maxRadius: 70,
+      opacity: 0.9,
+      color: '#38bdf8'
+    });
+
+    this.notifyState();
+  }
+
+  updateIons(collection, effSpeed) {
+    for (let i = 0; i < collection.length; i++) {
+      const ion = collection[i];
+      if (ion === this.draggedEntity) continue;
+
+      ion.x += ion.vx * effSpeed;
+      ion.y += ion.vy * effSpeed;
+      ion.vx *= 0.98;
+      ion.vy *= 0.98;
+
+      this.constrainToBeaker(ion, ion.radius);
+    }
+  }
+
+  constrainToBeaker(p, radius) {
+    const leftBound = 30 + radius;
+    const rightBound = this.width - 30 - radius;
+    const topBound = this.liquidTop + 10 + radius;
+    const bottomBound = this.height - 24 - radius;
+
+    if (p.x < leftBound) {
+      p.x = leftBound;
+      p.vx = Math.abs(p.vx) * 0.8;
+    } else if (p.x > rightBound) {
+      p.x = rightBound;
+      p.vx = -Math.abs(p.vx) * 0.8;
+    }
+
+    if (p.y < topBound) {
+      p.y = topBound;
+      p.vy = Math.abs(p.vy) * 0.8;
+    } else if (p.y > bottomBound) {
+      p.y = bottomBound;
+      p.vy = -Math.abs(p.vy) * 0.8;
+    }
+  }
+
+  checkHydrolysisReactions() {
+    // A. Anion Hydrolysis (e.g. CH3COO- + H2O -> CH3COOH + OH-)
+    if (this.anionConfig.hydrolyzes && this.reactionCooldown <= 0) {
+      const reactedCount = this.anions.filter(a => a.hasReacted).length;
+      if (reactedCount < 4) {
+        for (let aIdx = 0; aIdx < this.anions.length; aIdx++) {
+          const anion = this.anions[aIdx];
+          if (anion.hasReacted || anion.isReacting) continue;
+
+          for (let wIdx = 0; wIdx < this.waterMolecules.length; wIdx++) {
+            const w = this.waterMolecules[wIdx];
+            if (w.state !== 'intact') continue;
+
+            const dist = Math.hypot(anion.x - w.x, anion.y - w.y);
+            if (dist < anion.radius + w.radius + 14) {
+              this.executeAnionHydrolysis(anion, w, wIdx);
+              this.reactionCooldown = 65;
+              return;
+            }
+          }
+        }
+      }
+    }
+
+    // B. Cation Hydrolysis (e.g. NH4+ + H2O -> NH3 + H3O+)
+    if (this.cationConfig.hydrolyzes && this.reactionCooldown <= 0) {
+      const reactedCount = this.cations.filter(c => c.hasReacted).length;
+      if (reactedCount < 4) {
+        for (let cIdx = 0; cIdx < this.cations.length; cIdx++) {
+          const cation = this.cations[cIdx];
+          if (cation.hasReacted || cation.isReacting) continue;
+
+          for (let wIdx = 0; wIdx < this.waterMolecules.length; wIdx++) {
+            const w = this.waterMolecules[wIdx];
+            if (w.state !== 'intact') continue;
+
+            const dist = Math.hypot(cation.x - w.x, cation.y - w.y);
+            if (dist < cation.radius + w.radius + 14) {
+              this.executeCationHydrolysis(cation, w, wIdx);
+              this.reactionCooldown = 65;
+              return;
+            }
+          }
+        }
+      }
+    }
+
+    // C. Non-Hydrolyzing (e.g. NaCl)
+    if (!this.anionConfig.hydrolyzes && !this.cationConfig.hydrolyzes) {
+      this.orientSolvationDipoles();
+      this.checkNonReactiveCollisions();
+    }
+  }
+
+  checkNonReactiveCollisions() {
+    const allIons = [...this.cations, ...this.anions];
+    for (const ion of allIons) {
+      for (const w of this.waterMolecules) {
+        const dist = Math.hypot(ion.x - w.x, ion.y - w.y);
+        const minDist = ion.radius + w.radius + 4;
+        if (dist < minDist) {
+          const angle = Math.atan2(ion.y - w.y, ion.x - w.x);
+          ion.vx += Math.cos(angle) * 0.4;
+          ion.vy += Math.sin(angle) * 0.4;
+          w.vx -= Math.cos(angle) * 0.4;
+          w.vy -= Math.sin(angle) * 0.4;
+
+          if (this.nonReactiveHaloCooldown <= 0) {
+            this.reactionEffects.push({
+              x: (ion.x + w.x) / 2,
+              y: (ion.y + w.y) / 2,
+              radius: 6,
+              maxRadius: 36,
+              opacity: 0.85,
+              color: '#38bdf8',
+              label: 'Solvasi (H₂O Utuh)'
+            });
+            this.nonReactiveHaloCooldown = 45;
+          }
+        }
+      }
+    }
+  }
+
+  executeAnionHydrolysis(anion, water, waterIdx) {
+    anion.isReacting = true;
+    water.state = 'reacting';
+
+    if (this.slowMoOnReaction) {
+      this.slowMoTimer = 120;
+    }
+
+    this.flyingProtons.push({
+      startX: water.x,
+      startY: water.y,
+      x: water.x,
+      y: water.y,
+      targetX: anion.x,
+      targetY: anion.y,
+      progress: 0,
+      color: '#38bdf8',
+      onComplete: () => {
+        anion.hasReacted = true;
+        anion.isReacting = false;
+        anion.type = 'neutral_acid';
+        anion.formula = this.anionConfig.productFormula || 'CH₃COOH';
+        anion.color = '#c084fc';
+        anion.hasProton = true;
+
+        const ohIon = {
+          type: 'oh',
+          formula: 'OH⁻',
+          charge: -1,
+          color: '#3b82f6',
+          radius: 13,
+          x: water.x,
+          y: water.y,
+          vx: (Math.random() - 0.5) * 1.5,
+          vy: (Math.random() - 0.5) * 1.5
+        };
+        this.products.push(ohIon);
+
+        const idx = this.waterMolecules.indexOf(water);
+        if (idx !== -1) {
+          this.waterMolecules.splice(idx, 1);
+        }
+
+        this.createReactionBurst(anion.x, anion.y, '#38bdf8', 'OH⁻ Terbentuk!');
+
+        if (this.onReactionEvent) {
+          this.onReactionEvent('anion_hydrolysis', {
+            reactant: this.anionConfig.formula,
+            productAcid: anion.formula,
+            releasedIon: 'OH⁻'
+          });
+        }
+
+        this.notifyState();
+      }
+    });
+  }
+
+  executeCationHydrolysis(cation, water, waterIdx) {
+    cation.isReacting = true;
+    water.state = 'reacting';
+
+    if (this.slowMoOnReaction) {
+      this.slowMoTimer = 120;
+    }
+
+    this.flyingProtons.push({
+      startX: cation.x,
+      startY: cation.y,
+      x: cation.x,
+      y: cation.y,
+      targetX: water.x,
+      targetY: water.y,
+      progress: 0,
+      color: '#f43f5e',
+      onComplete: () => {
+        cation.hasReacted = true;
+        cation.isReacting = false;
+        cation.type = 'neutral_base';
+        cation.formula = this.cationConfig.productFormula || 'NH₃';
+        cation.color = '#38bdf8';
+
+        const h3oIon = {
+          type: 'h3o',
+          formula: 'H₃O⁺',
+          charge: 1,
+          color: '#f43f5e',
+          radius: 15,
+          x: water.x,
+          y: water.y,
+          vx: (Math.random() - 0.5) * 1.5,
+          vy: (Math.random() - 0.5) * 1.5,
+          oxygenRadius: 10,
+          hydrogenRadius: 5.5,
+          bondDistance: 13
+        };
+        this.products.push(h3oIon);
+
+        const idx = this.waterMolecules.indexOf(water);
+        if (idx !== -1) {
+          this.waterMolecules.splice(idx, 1);
+        }
+
+        this.createReactionBurst(water.x, water.y, '#f43f5e', 'H₃O⁺ Terbentuk!');
+
+        if (this.onReactionEvent) {
+          this.onReactionEvent('cation_hydrolysis', {
+            reactant: this.cationConfig.formula,
+            productBase: cation.formula,
+            releasedIon: 'H₃O⁺'
+          });
+        }
+
+        this.notifyState();
+      }
+    });
+  }
+
+  orientSolvationDipoles() {
+    for (const w of this.waterMolecules) {
+      let nearestIon = null;
+      let minDist = 75;
+
+      for (const c of this.cations) {
+        const d = Math.hypot(w.x - c.x, w.y - c.y);
+        if (d < minDist) {
+          minDist = d;
+          nearestIon = { ion: c, type: 'cation' };
+        }
+      }
+
+      for (const a of this.anions) {
+        const d = Math.hypot(w.x - a.x, w.y - a.y);
+        if (d < minDist) {
+          minDist = d;
+          nearestIon = { ion: a, type: 'anion' };
+        }
+      }
+
+      if (nearestIon) {
+        const targetAngle = Math.atan2(nearestIon.ion.y - w.y, nearestIon.ion.x - w.x);
+        const desiredAngle = nearestIon.type === 'cation' ? targetAngle + Math.PI : targetAngle;
+        
+        let diff = desiredAngle - w.angle;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        w.angle += diff * 0.04;
+      }
+    }
+  }
+
+  createReactionBurst(x, y, color, label) {
+    this.reactionEffects.push({
+      x: x,
+      y: y,
+      radius: 8,
+      maxRadius: 50,
+      opacity: 1.0,
+      color: color,
+      label: label
+    });
+  }
+
+  render() {
+    this.ctx.clearRect(0, 0, this.width, this.height);
+
+    this.renderBeakerLiquid();
+
+    for (const sc of this.saltCrystals) {
+      this.renderIonSphere(sc);
+    }
+
+    for (const w of this.waterMolecules) {
+      this.renderWaterMolecule(w);
+    }
+
+    for (const c of this.cations) {
+      this.renderIonSphere(c);
+    }
+    for (const a of this.anions) {
+      this.renderIonSphere(a);
+    }
+
+    for (const p of this.products) {
+      if (p.type === 'h3o') {
+        this.renderH3OIon(p);
+      } else if (p.type === 'oh') {
+        this.renderOHIon(p);
+      } else {
+        this.renderIonSphere(p);
+      }
+    }
+
+    for (const fp of this.flyingProtons) {
+      this.renderFlyingProton(fp);
+    }
+
+    for (const eff of this.reactionEffects) {
+      this.ctx.save();
+      this.ctx.beginPath();
+      this.ctx.arc(eff.x, eff.y, eff.radius, 0, Math.PI * 2);
+      this.ctx.strokeStyle = eff.color;
+      this.ctx.lineWidth = 3;
+      this.ctx.globalAlpha = eff.opacity;
+      this.ctx.stroke();
+
+      if (eff.label) {
+        this.ctx.font = 'bold 11px Poppins, sans-serif';
+        this.ctx.fillStyle = eff.color;
+        this.ctx.textAlign = 'center';
+        this.ctx.fillText(eff.label, eff.x, eff.y - eff.radius - 6);
+      }
+      this.ctx.restore();
+    }
+  }
+
+  renderFlyingProton(fp) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(fp.x, fp.y);
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 11, 0, Math.PI * 2);
+    ctx.fillStyle = fp.color || '#38bdf8';
+    ctx.globalAlpha = 0.45;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.globalAlpha = 1.0;
+    ctx.shadowColor = fp.color || '#38bdf8';
+    ctx.shadowBlur = 12;
+    ctx.fill();
+
+    ctx.font = 'bold 9px Space Mono, monospace';
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('H⁺ (Proton)', 0, -8);
+
+    ctx.restore();
+  }
+
+  renderBeakerLiquid() {
+    const ctx = this.ctx;
+    const w = this.width;
+    const h = this.height;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(8, 20, 45, 0.45)';
+    ctx.fillRect(20, this.liquidTop, w - 40, h - this.liquidTop - 15);
+
+    ctx.beginPath();
+    ctx.moveTo(20, this.liquidTop);
+    ctx.quadraticCurveTo(w / 2, this.liquidTop + 6, w - 20, this.liquidTop);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  renderWaterMolecule(w) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(w.x, w.y);
+    ctx.rotate(w.angle);
+
+    const halfAngle = w.bondAngle / 2;
+    const h1x = Math.cos(-halfAngle) * w.bondDistance;
+    const h1y = Math.sin(-halfAngle) * w.bondDistance;
+    const h2x = Math.cos(halfAngle) * w.bondDistance;
+    const h2y = Math.sin(halfAngle) * w.bondDistance;
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(h1x, h1y);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(h2x, h2y);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    const oGrad = ctx.createRadialGradient(-3, -3, 2, 0, 0, w.oxygenRadius);
+    oGrad.addColorStop(0, '#fca5a5');
+    oGrad.addColorStop(0.4, '#ef4444');
+    oGrad.addColorStop(1, '#991b1b');
+
+    ctx.beginPath();
+    ctx.arc(0, 0, w.oxygenRadius, 0, Math.PI * 2);
+    ctx.fillStyle = oGrad;
+    ctx.fill();
+
+    this.drawHydrogenSphere(ctx, h1x, h1y, w.hydrogenRadius);
+    this.drawHydrogenSphere(ctx, h2x, h2y, w.hydrogenRadius);
+
+    if (this.showDipoles) {
+      ctx.font = 'bold 8px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.fillStyle = '#fecaca';
+      ctx.fillText('δ⁻', 0, 0);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('δ⁺', h1x, h1y);
+      ctx.fillText('δ⁺', h2x, h2y);
+    }
+
+    if (this.showLabels && !this.showDipoles) {
+      ctx.font = 'bold 8px sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('H₂O', 0, 0);
+    }
+
+    ctx.restore();
+  }
+
+  drawHydrogenSphere(ctx, x, y, radius) {
+    const hGrad = ctx.createRadialGradient(x - 1.5, y - 1.5, 1, x, y, radius);
+    hGrad.addColorStop(0, '#ffffff');
+    hGrad.addColorStop(0.6, '#e2e8f0');
+    hGrad.addColorStop(1, '#64748b');
+
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = hGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  renderIonSphere(ion) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(ion.x, ion.y);
+
+    const r = ion.radius || 14;
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 4, 0, Math.PI * 2);
+    ctx.fillStyle = ion.color;
+    ctx.globalAlpha = 0.25;
+    ctx.fill();
+    ctx.globalAlpha = 1.0;
+
+    const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.15, 0, 0, r);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.3, ion.color);
+    grad.addColorStop(1, '#0f172a');
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = ion.color;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.font = ('bold '+this.labelFs(ion)+'px Space Mono, monospace');
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = '#000000';
+    ctx.shadowBlur = 4;
+    ctx.fillText(ion.formula || (ion.charge > 0 ? '+' : '−'), 0, 0);
+
+    ctx.restore();
+  }
+
+  renderOHIon(ion) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(ion.x, ion.y);
+
+    const r = ion.radius || 13;
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#3b82f6';
+    ctx.globalAlpha = 0.35;
+    ctx.fill();
+    ctx.globalAlpha = 1.0;
+
+    const oGrad = ctx.createRadialGradient(-3, -3, 2, -2, 0, 9);
+    oGrad.addColorStop(0, '#fca5a5');
+    oGrad.addColorStop(0.5, '#ef4444');
+    oGrad.addColorStop(1, '#991b1b');
+    ctx.beginPath();
+    ctx.arc(-2, 0, 9, 0, Math.PI * 2);
+    ctx.fillStyle = oGrad;
+    ctx.fill();
+
+    this.drawHydrogenSphere(ctx, 8, 0, 5.5);
+
+    ctx.font = 'bold 9px Space Mono, monospace';
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('OH⁻', 0, 0);
+
+    ctx.restore();
+  }
+
+  renderH3OIon(ion) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(ion.x, ion.y);
+
+    const r = ion.radius || 15;
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#f43f5e';
+    ctx.globalAlpha = 0.35;
+    ctx.fill();
+    ctx.globalAlpha = 1.0;
+
+    const oGrad = ctx.createRadialGradient(-3, -3, 2, 0, 0, 10);
+    oGrad.addColorStop(0, '#fca5a5');
+    oGrad.addColorStop(0.5, '#ef4444');
+    oGrad.addColorStop(1, '#991b1b');
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fillStyle = oGrad;
+    ctx.fill();
+
+    const angles = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
+    for (const a of angles) {
+      const hx = Math.cos(a) * 12;
+      const hy = Math.sin(a) * 12;
+      this.drawHydrogenSphere(ctx, hx, hy, 5);
+    }
+
+    ctx.font = 'bold 9px Space Mono, monospace';
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('H₃O⁺', 0, 0);
+
+    ctx.restore();
+  }
+
+  notifyState() {
+    if (this.onStateChange) {
+      const stats = {
+        phase: this.currentPhase,
+        h2oCount: this.waterMolecules.length,
+        cationCount: this.cations.length,
+        anionCount: this.anions.length,
+        h3oCount: this.products.filter(p => p.type === 'h3o').length,
+        ohCount: this.products.filter(p => p.type === 'oh').length,
+        productCount: this.products.length,
+        salt: this.currentSalt,
+        cation: this.cationConfig,
+        anion: this.anionConfig
+      };
+      this.onStateChange(stats);
+    }
+  }
+
+  animate() {
+    this.update();
+    this.render();
+    requestAnimationFrame(this.animate);
+  }
+}
+Object.assign(ChemSimulation.prototype,{
+  labelFs(ion){const r=ion.radius||14;return Math.max(6.5,Math.min(10,(r*2-2)/(((ion.formula||'').length||1)*0.62)));},
+  initCanvasSize(){
+    const sc=document.getElementById('beakerScene');
+    const W=sc.offsetWidth||280,H=sc.offsetHeight||320,dpr=window.devicePixelRatio||1;
+    const k=Math.min(W/SVG_W,H/SVG_H),ox=(W-SVG_W*k)/2,oy=(H-SVG_H*k)/2,S=1.05*k;
+    Object.assign(this,{S,k,ox,oy,dpr,width:W/S,height:H/S});
+    this.canvas.width=W*dpr;this.canvas.height=H*dpr;
+    this.ctx.setTransform(dpr*S,0,0,dpr*S,0,0);
+    this.liquidTop=(oy+70*k)/S; this.floor=(oy+288*k)/S;
+    this.geo=y=>{const sy=(y*S-oy)/k,q=Math.max(0,Math.min(1,(sy-68)/216));return{l:(ox+(20-9*q)*k)/S,r:(ox+(180+9*q)*k)/S};};
+  },
+  handleResize(){
+    this.initCanvasSize();
+    [...this.waterMolecules,...this.cations,...this.anions,...this.products].forEach(p=>this.constrainToBeaker(p,p.radius||14));
+  },
+  initEventListeners(){
+    const cv=this.canvas;
+    const pos=(cx,cy)=>{const r=cv.getBoundingClientRect();return{x:(cx-r.left)/this.S,y:(cy-r.top)/this.S};};
+    const grab=p=>{this.draggedEntity=this.findEntityAt(p.x,p.y);return this.draggedEntity;};
+    const move=p=>{const d=this.draggedEntity;
+      if(d){d.x=p.x;d.y=Math.max(this.liquidTop+15,Math.min(this.floor-15,p.y));d.vx=d.vy=0;}
+      else{this.hoveredEntity=this.findEntityAt(p.x,p.y);this.updateTooltip(this.hoveredEntity,p.x*this.S,p.y*this.S);}};
+    const drop=()=>{this.draggedEntity=null;};
+    cv.addEventListener('mousedown',e=>grab(pos(e.clientX,e.clientY)));
+    cv.addEventListener('mousemove',e=>move(pos(e.clientX,e.clientY)));
+    window.addEventListener('mouseup',drop);
+    cv.addEventListener('mouseleave',()=>{drop();this.hoveredEntity=null;this.hideTooltip();});
+    let hideT=null;
+    cv.addEventListener('touchstart',e=>{const t=e.touches[0],p=pos(t.clientX,t.clientY);clearTimeout(hideT);
+      if(grab(p)){e.preventDefault();this.updateTooltip(this.draggedEntity,p.x*this.S,p.y*this.S);}},{passive:false});
+    cv.addEventListener('touchmove',e=>{if(!this.draggedEntity)return;e.preventDefault();
+      const t=e.touches[0],p=pos(t.clientX,t.clientY);move(p);this.updateTooltip(this.draggedEntity,p.x*this.S,p.y*this.S);},{passive:false});
+    const end=()=>{drop();clearTimeout(hideT);hideT=setTimeout(()=>this.hideTooltip(),1800);};
+    cv.addEventListener('touchend',end);cv.addEventListener('touchcancel',end);
+  },
+  constrainToBeaker(p,radius){
+    const g=this.geo(p.y),l=g.l+4+radius,r=g.r-4-radius,top=p.entering?-1e9:this.liquidTop+8+radius,bot=this.floor-radius;
+    if(p.x<l){p.x=l;p.vx=Math.abs(p.vx)*0.8;}else if(p.x>r){p.x=r;p.vx=-Math.abs(p.vx)*0.8;}
+    if(p.y<top){p.y=top;p.vy=Math.abs(p.vy)*0.8;}else if(p.y>bot){p.y=bot;p.vy=-Math.abs(p.vy)*0.8;}
+  },
+  renderBeakerLiquid(){
+    const c=this.ctx,t=this.liquidTop,f=this.floor,gt=this.geo(t),gf=this.geo(f);
+    c.save();c.beginPath();c.moveTo(gt.l,t);c.lineTo(gt.r,t);c.lineTo(gf.r,f);c.lineTo(gf.l,f);c.closePath();
+    c.fillStyle='rgba(8,20,45,0.9)';c.fill();c.restore();
+  },
+  /* kisi garam mengikuti perbandingan muatan (mis. CaCl2 = 1 : 2) */
+  spawnFallingSaltLattice(){
+    const cc=this.cationConfig,ac=this.anionConfig,g=(x,y)=>y?g(y,x%y):x;
+    const q1=Math.abs(cc.charge),q2=Math.abs(ac.charge),d=g(q1,q2);
+    let nc=q2/d,na=q1/d;const m=(nc+na)>=3?1:2;nc*=m;na*=m;
+    const seq=[];let ci=nc,ai=na;
+    while(ci>0||ai>0){if(ci>0){seq.push(cc);ci--;}if(ai>0){seq.push(ac);ai--;}}
+    const cx=this.width/2,sp=30;
+    seq.forEach((cfg,i)=>{
+      const row=Math.floor(i/4),col=i%4,n=Math.min(4,seq.length-row*4);
+      this.saltCrystals.push({type:cfg===cc?'cation':'anion',formula:cfg.formula,charge:cfg.charge,source:cfg.source,
+        hydrolyzes:cfg.hydrolyzes,color:cfg.color,radius:cfg.radius,
+        x:cx+(col-(n-1)/2)*sp+(Math.random()-0.5)*4,y:26+row*sp,vx:(Math.random()-0.5)*0.5,vy:1.7+Math.random()*0.3,
+        isBoundInCrystal:true,hasReacted:false});
+    });
+  },
+  dissociateCrystals(){
+    this.currentPhase=3;
+    for(const c of this.saltCrystals){
+      c.isBoundInCrystal=false;c.vx=(Math.random()-0.5)*2.4;c.vy=2;
+      c.entering=c.y<this.liquidTop+10+c.radius;
+      (c.type==='cation'?this.cations:this.anions).push(c);
+    }
+    this.saltCrystals=[];this.assignTargets(this.cations.concat(this.anions));
+    this.reactionEffects.push({x:this.width/2,y:this.liquidTop,radius:5,maxRadius:70,opacity:0.9,color:'#38bdf8'});
+    this.notifyState();
+  },
+  assignTargets(list){
+    const t=this.liquidTop,f=this.floor,pts=[];
+    list.forEach(ion=>{
+      let best=null,bd=-1;
+      for(let n=0;n<30;n++){
+        const y=t+30+Math.random()*(f-t-60),g=this.geo(y),x=g.l+24+Math.random()*(g.r-g.l-48);
+        const d=pts.length?Math.min(...pts.map(p=>Math.hypot(p.x-x,p.y-y))):1e9;
+        if(d>bd){bd=d;best={x,y};}
+      }
+      pts.push(best);ion.tx=best.x;ion.ty=best.y;ion.spread=300;
+    });
+  },
+  updateIons(col,s){
+    for(const ion of col){
+      if(ion===this.draggedEntity)continue;
+      if(ion.entering){if(ion.y>this.liquidTop+10+ion.radius)ion.entering=false;else ion.vy=Math.max(ion.vy,2);}
+      ion.x+=ion.vx*s;ion.y+=ion.vy*s;
+      if(!ion.entering){
+        if(ion.spread>0){ion.spread--;ion.vx+=(ion.tx-ion.x)*0.0035;ion.vy+=(ion.ty-ion.y)*0.0035;
+          const sp=Math.hypot(ion.vx,ion.vy);if(sp>2){ion.vx*=2/sp;ion.vy*=2/sp;}}
+        ion.vx+=(Math.random()-0.5)*0.14;ion.vy+=(Math.random()-0.5)*0.14;ion.vx*=0.97;ion.vy*=0.97;
+      }
+      this.constrainToBeaker(ion,ion.radius);
+    }
+  },
+  /* hidrolisis = kesetimbangan: paling banyak separuh ion sejenis bereaksi; ion spektator tetap tersolvasi */
+  checkHydrolysisReactions(){
+    const tryReact=(ions,cfg,exec)=>{
+      if(!cfg.hydrolyzes||this.reactionCooldown>0)return false;
+      const cap=Math.max(1,Math.ceil(ions.length/2));
+      if(ions.filter(i=>i.hasReacted||i.isReacting).length>=cap)return false;
+      for(const ion of ions){
+        if(ion.hasReacted||ion.isReacting||ion.entering)continue;
+        for(const w of this.waterMolecules){
+          if(w.state!=='intact')continue;
+          if(Math.hypot(ion.x-w.x,ion.y-w.y)<ion.radius+w.radius+14){exec.call(this,ion,w);this.reactionCooldown=65;return true;}
+        }
+      }
+      return false;
+    };
+    [[this.anions,this.anionConfig],[this.cations,this.cationConfig]].forEach(([ions,cfg])=>{
+      if(!cfg.hydrolyzes)return;
+      ions.forEach(ion=>{
+        if(ion.hasReacted||ion.isReacting||ion.entering||ion.spread>0)return;
+        let b=null,bd=1e9;
+        for(const w of this.waterMolecules){if(w.state!=='intact')continue;const d=Math.hypot(w.x-ion.x,w.y-ion.y);if(d<bd){bd=d;b=w;}}
+        if(b&&bd>1){ion.vx+=(b.x-ion.x)/bd*0.05;ion.vy+=(b.y-ion.y)/bd*0.05;}
+      });
+    });
+    tryReact(this.anions,this.anionConfig,this.executeAnionHydrolysis)||tryReact(this.cations,this.cationConfig,this.executeCationHydrolysis);
+    const sc=this.cations,sa=this.anions;
+    this.cations=sc.filter(i=>!i.hydrolyzes&&!i.entering);this.anions=sa.filter(i=>!i.hydrolyzes&&!i.entering);
+    this.orientSolvationDipoles();this.checkNonReactiveCollisions();
+    this.cations=sc;this.anions=sa;
+  },
+  animate(){
+    if(this.active){this.update();this.render();}
+    requestAnimationFrame(this.animate);
+  }
+});
+
+const _ut=ChemSimulation.prototype.updateTooltip,_upd=ChemSimulation.prototype.update;
+Object.assign(ChemSimulation.prototype,{
+  resetToPureWater(){
+    Object.assign(this,{currentPhase:1,waterMolecules:[],cations:[],anions:[],products:[],saltCrystals:[],reactionEffects:[],flyingProtons:[],reactionCooldown:0,nonReactiveHaloCooldown:0,slowMoTimer:0});
+    [[.22,.2],[.78,.26],[.5,.5],[.26,.78],[.74,.8]].forEach(a=>{
+      const y=this.liquidTop+30+a[1]*(this.floor-this.liquidTop-60),g=this.geo(y);
+      this.waterMolecules.push(this.createWaterMolecule(g.l+30+a[0]*(g.r-g.l-60),y));
+    });
+    this.notifyState();
+  },
+  spawnFallingSaltLattice(){
+    const cc=this.cationConfig,ac=this.anionConfig,gcd=(x,y)=>y?gcd(y,x%y):x;
+    const q1=Math.abs(cc.charge),q2=Math.abs(ac.charge),d=gcd(q1,q2);
+    let nc=q2/d,na=q1/d;const m=(nc+na)>=3?1:2;nc*=m;na*=m;
+    const seq=[];let ci=nc,ai=na;
+    while(ci>0||ai>0){if(ci>0){seq.push(cc);ci--;}if(ai>0){seq.push(ac);ai--;}}
+    const R=Math.max(cc.radius,ac.radius),sp=2*R+6,cols=seq.length<=3?seq.length:2,cx=this.width/2;
+    seq.forEach((cfg,i)=>{
+      const row=Math.floor(i/cols),col=i%cols,n=Math.min(cols,seq.length-row*cols);
+      this.saltCrystals.push({type:cfg===cc?'cation':'anion',formula:cfg.formula,charge:cfg.charge,source:cfg.source,
+        hydrolyzes:cfg.hydrolyzes,color:cfg.color,radius:cfg.radius,
+        x:cx+(col-(n-1)/2)*sp,y:R+row*sp,vx:0,vy:1.3,isBoundInCrystal:true,hasReacted:false});
+    });
+  },
+  dissociateCrystals(){
+    this.currentPhase=3;
+    const A=[[.28,.28],[.72,.3],[.3,.68],[.7,.7],[.5,.48],[.5,.86],[.22,.9],[.8,.92]].sort(()=>Math.random()-.5);
+    this.saltCrystals.forEach((c,i)=>{
+      c.isBoundInCrystal=false;c.vx=0;c.vy=2;c.entering=c.y<this.liquidTop+10+c.radius;
+      const a=A[i%A.length],ty=this.liquidTop+30+a[1]*(this.floor-this.liquidTop-60),g=this.geo(ty);
+      c.tx=g.l+c.radius+8+a[0]*(g.r-g.l-2*c.radius-16);c.ty=ty;
+      (c.type==='cation'?this.cations:this.anions).push(c);
+    });
+    this.saltCrystals=[];
+    this.reactionEffects.push({x:this.width/2,y:this.liquidTop,radius:5,maxRadius:70,opacity:0.9,color:'#38bdf8'});
+    this.notifyState();
+  },
+  updateIons(col,s){
+    for(const ion of col){
+      if(ion===this.draggedEntity)continue;
+      if(ion.entering){if(ion.y>this.liquidTop+10+ion.radius)ion.entering=false;else ion.vy=Math.max(ion.vy,2);}
+      else if(ion.tx!==undefined){
+        ion.vx+=(ion.tx-ion.x)*0.006;ion.vy+=(ion.ty-ion.y)*0.006;ion.vx*=0.94;ion.vy*=0.94;
+        if(Math.hypot(ion.tx-ion.x,ion.ty-ion.y)<8)ion.tx=undefined;
+      }else{
+        ion.vx+=(Math.random()-0.5)*0.12;ion.vy+=(Math.random()-0.5)*0.12;ion.vx*=0.985;ion.vy*=0.985;
+        const v=Math.hypot(ion.vx,ion.vy);if(v>1.6){ion.vx*=1.6/v;ion.vy*=1.6/v;}
+      }
+      ion.x+=ion.vx*s;ion.y+=ion.vy*s;this.constrainToBeaker(ion,ion.radius);
+    }
+  },
+  /* air didekatkan ke ion yang akan bereaksi agar reaksinya cepat terlihat */
+  checkHydrolysisReactions(){
+    const run=(ions,cfg,exec)=>{
+      if(!cfg.hydrolyzes)return;
+      const cap=Math.max(1,Math.ceil(ions.length/2));
+      if(ions.filter(i=>i.hasReacted||i.isReacting).length>=cap)return;
+      const ion=ions.find(i=>!i.hasReacted&&!i.isReacting&&!i.entering);if(!ion)return;
+      let best=null,bd=1e9;
+      for(const w of this.waterMolecules){if(w.state!=='intact')continue;const d=Math.hypot(ion.x-w.x,ion.y-w.y);if(d<bd){bd=d;best=w;}}
+      if(!best)return;
+      if(bd<ion.radius+best.radius+14){if(this.reactionCooldown<=0){exec.call(this,ion,best);this.reactionCooldown=65;}}
+      else{best.vx+=(ion.x-best.x)/bd*0.07;best.vy+=(ion.y-best.y)/bd*0.07;}
+    };
+    run(this.anions,this.anionConfig,this.executeAnionHydrolysis);
+    run(this.cations,this.cationConfig,this.executeCationHydrolysis);
+    const sc=this.cations,sa=this.anions;
+    this.cations=sc.filter(i=>!i.hydrolyzes&&!i.entering);this.anions=sa.filter(i=>!i.hydrolyzes&&!i.entering);
+    this.orientSolvationDipoles();this.checkNonReactiveCollisions();
+    this.cations=sc;this.anions=sa;
+  },
+  separate(){
+    const all=[...this.waterMolecules,...this.cations,...this.anions,...this.products].filter(p=>!p.entering);
+    for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
+      const a=all[i],b=all[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||0.01,m=((a.radius||14)+(b.radius||14))*0.85;
+      if(d<m){const p=(m-d)/4,ux=dx/d,uy=dy/d;
+        if(a!==this.draggedEntity){a.x-=ux*p;a.y-=uy*p;}if(b!==this.draggedEntity){b.x+=ux*p;b.y+=uy*p;}}
+    }
+  },
+  update(){_upd.call(this);if(this.isPlaying)this.separate();},
+  updateTooltip(e,x,y){
+    _ut.call(this,e,x,y);
+    const tt=document.getElementById('moleculeTooltip');if(!e||!tt||tt.style.display==='none')return;
+    const W=document.getElementById('beakerScene').offsetWidth,w=tt.offsetWidth;
+    tt.style.left=Math.max(w/2+4,Math.min(W-w/2-4,x))+'px';
+    tt.style.transform=y<80?'translate(-50%,30%)':'translate(-50%,-120%)';
+  },
+  initEventListeners(){
+    const cv=this.canvas;
+    const pt=(cx,cy)=>{const r=cv.getBoundingClientRect();return{x:(cx-r.left)/this.S,y:(cy-r.top)/this.S};};
+    const drag=p=>{const d=this.draggedEntity;d.x=p.x;d.y=Math.max(this.liquidTop+15,Math.min(this.floor-15,p.y));d.vx=d.vy=0;};
+    cv.addEventListener('mousedown',e=>{const p=pt(e.clientX,e.clientY);this.draggedEntity=this.findEntityAt(p.x,p.y);});
+    cv.addEventListener('mousemove',e=>{
+      const p=pt(e.clientX,e.clientY);
+      if(this.draggedEntity)drag(p);
+      else{this.hoveredEntity=this.findEntityAt(p.x,p.y);this.updateTooltip(this.hoveredEntity,p.x*this.S,p.y*this.S);}
+    });
+    window.addEventListener('mouseup',()=>{this.draggedEntity=null;});
+    cv.addEventListener('mouseleave',()=>{this.draggedEntity=null;this.hoveredEntity=null;this.hideTooltip();});
+    let tm=null;
+    cv.addEventListener('touchstart',e=>{
+      const t=e.touches[0],p=pt(t.clientX,t.clientY),en=this.findEntityAt(p.x,p.y);
+      if(!en)return;e.preventDefault();clearTimeout(tm);this.draggedEntity=en;this.updateTooltip(en,p.x*this.S,p.y*this.S);
+    },{passive:false});
+    cv.addEventListener('touchmove',e=>{
+      if(!this.draggedEntity)return;e.preventDefault();
+      const t=e.touches[0],p=pt(t.clientX,t.clientY);drag(p);this.updateTooltip(this.draggedEntity,p.x*this.S,p.y*this.S);
+    },{passive:false});
+    const end=()=>{this.draggedEntity=null;clearTimeout(tm);tm=setTimeout(()=>this.hideTooltip(),2200);};
+    cv.addEventListener('touchend',end);cv.addEventListener('touchcancel',end);
+  }
+});
+
+(function(){
+  const toCfg=(ion,kind)=>{const L=Math.max(ion.symbol.length,(ion.productFormula||'').length);
+    return{id:ion.symbol,formula:ion.symbol,name:ion.name,charge:parseInt(ion.charge.replace('−','-')),source:ion.origin,
+      hydrolyzes:ion.status==='hydrolized',color:ion.color,radius:Math.min(20,Math.max(ion.radius||13,8+1.3*L)),
+      desc:ion.note,productFormula:ion.productFormula};};
+  let sim=null,tok=0;
+  function ui(){const b=document.getElementById('btnPause');if(b)b.textContent=(sim&&!sim.isPlaying)?'▶ Putar':'⏸ Jeda';}
+  function ensure(){
+    if(sim)return sim;
+    const cv=document.createElement('canvas');cv.id='chemCanvas';
+    document.getElementById('animStage').appendChild(cv);
+    sim=new ChemSimulation('chemCanvas');sim.active=false;
+    const scn=document.getElementById('beakerScene');
+    if(window.ResizeObserver)new ResizeObserver(()=>sim.handleResize()).observe(scn);
+    else window.addEventListener('resize',()=>sim.handleResize());
+    window.addEventListener('orientationchange',()=>setTimeout(()=>sim.handleResize(),300));
+    return sim;
+  }
+  window._hydrolysisAnim={
+    restart(){
+      if(!selCation||!selAnion)return;
+      const s=ensure(),my=++tok,c=toCfg(selCation,'cation'),a=toCfg(selAnion,'anion');
+      s.handleResize();s.active=true;s.isPlaying=true;s.speed=parseFloat(document.getElementById('speedSel').value)||0.25;ui();s.resetToPureWater();
+      setTimeout(()=>{if(my===tok&&sim.active)s.mixSalt(null,c,a);},900);
+    },
+    stop(){tok++;if(!sim)return;sim.active=false;sim.hideTooltip();sim.ctx.clearRect(0,0,sim.width,sim.height);},
+    resize(){if(sim)sim.handleResize();},
+    toggle(){if(!sim||!sim.active)return;sim.isPlaying=!sim.isPlaying;ui();},
+    setSpeed(v){if(sim)sim.speed=parseFloat(v)||1;}
+  };
+})();
+
+function startIdle(){ startWave(); }
+function spawnParticles(){
+  if(window._hydrolysisAnim) _hydrolysisAnim.restart();
+}
+
+/* ============================================================
+   BUILD UI
+============================================================ */
+function buildGrid(arr,cid,kind){
+  const cont=document.getElementById(cid);
+  arr.forEach((ion,i)=>{
+    const btn=document.createElement('button');
+    btn.className=`ion-btn ${kind}`;
+    btn.innerHTML=`<span class="sym">${ion.symbol}</span><span class="sub">${ion.name}</span>`;
+    btn.title='Klik untuk info lengkap';
+    btn.onclick=()=>openModal(ion,kind,btn,i);
+    cont.appendChild(btn);
+  });
+}
+
+
+
+const indCont=document.getElementById('indContainer');
+indicators.forEach(ind=>{
+  const key=ind.name.replace(/[\s.]/g,'');
+  const row=document.createElement('div');row.className='ind-row';
+  row.innerHTML=`<span class="ind-name">${ind.name}</span>
+    <div class="ind-swatch" id="sw_${key}" style="background:#e2e8f0"></div>
+    <span class="ind-label" id="lb_${key}">—</span>`;
+  indCont.appendChild(row);
+});
+
+/* ============================================================
+   ION POPUP MODAL
+============================================================ */
+let _modalBtn=null,_modalIdx=null,_modalKind=null,_modalIon=null;
+
+function openModal(ion,kind,btn,idx){
+  _modalBtn=btn; _modalIdx=idx; _modalKind=kind; _modalIon=ion;
+  const isSelected=(kind==='cation'&&selCation===ion)||(kind==='anion'&&selAnion===ion);
+
+  document.getElementById('mSym').textContent=ion.symbol;
+  document.getElementById('mSym').style.color=ion.ui||ion.color;
+  document.getElementById('mName').textContent=ion.name+' | Muatan: '+ion.charge;
+
+  const hydro=ion.status==='hydrolized';
+  const badge=document.getElementById('mBadge');
+  badge.innerHTML=`<span class="modal-badge" style="background:${hydro?'#fee2e2':'#f1f5f9'};color:${hydro?'#dc2626':'#64748b'};border:1.5px solid ${hydro?'#fca5a5':'#e2e8f0'}">
+    ${hydro?'⚡ Terhidrolisis':'👁 Spektator (tidak bereaksi)'}
+  </span>`;
+
+  document.getElementById('mProp').innerHTML=`
+    <span class="lbl">Asal ion:</span><span class="val">${ion.origin}</span>
+    <span class="lbl">Jenis:</span><span class="val">${kind==='cation'?'Kation (Ion Positif)':'Anion (Ion Negatif)'}</span>
+    <span class="lbl">Status:</span><span class="val">${hydro?'Bereaksi dengan H₂O':'Tidak bereaksi dengan H₂O'}</span>
+  `;
+  document.getElementById('mReaction').innerHTML=`<strong>Reaksi:</strong><br>${ion.reaction}<br><br><em style="font-family:Poppins,sans-serif;font-size:.8rem;color:#64748b">${ion.note}</em>`;
+  const noteEl=document.getElementById('mNote');
+  noteEl.textContent='💡 '+ion.why;
+  noteEl.style.display='block';
+
+  const btnSel=document.getElementById('btnSelectIon');
+  if(isSelected){
+    btnSel.textContent='✓ Ion ini sudah dipilih';
+    btnSel.style.background='#dcfce7';btnSel.style.color='#15803d';
+  } else {
+    btnSel.textContent=`Pilih ${ion.symbol} sebagai ${kind==='cation'?'kation':'anion'}`;
+    btnSel.style.background=ion.ui||ion.color;btnSel.style.color='#fff';
+  }
+  document.getElementById('ionModal').classList.add('open');
+}
+
+function closeModal(e){if(e.target===document.getElementById('ionModal'))closeModalDirect()}
+function closeModalDirect(){document.getElementById('ionModal').classList.remove('open')}
+
+function confirmSelectIon(){
+  if(!_modalIon||!_modalKind)return;
+  const kind=_modalKind, ion=_modalIon;
+  // deactivate old buttons of this kind
+  document.querySelectorAll(`.ion-btn.${kind}`).forEach(b=>b.classList.remove(`${kind}-active`));
+  // activate the clicked button
+  if(_modalBtn) _modalBtn.classList.add(`${kind}-active`);
+  if(kind==='cation') selCation=ion; else selAnion=ion;
+  closeModalDirect();
+  updateAll();
+}
+
+/* ============================================================
+   LOGIC
+============================================================ */
+function getInfo(){
+  if(!selCation||!selAnion)return null;
+  const ct=selCation.type,at=selAnion.type;
+  let basePH=phMap[ct][at],kind,bg,fg,bc,rgb,expl;
+  if(ct==='neutral'&&at==='neutral'){
+    kind='NETRAL';bg='#dcfce7';fg='#15803d';bc='#86efac';rgb=liqRGB.neutral;
+    expl=`${selCation.symbol} dan ${selAnion.symbol} keduanya spektator — tidak bereaksi dengan air. pH = 7.`;
+  } else if(ct==='neutral'&&at==='weak'){
+    kind='HIDROLISIS ANIONIK → BASA';bg='#dbeafe';fg='#1d4ed8';bc='#93c5fd';rgb=liqRGB.basic;
+    expl=`${selAnion.symbol} dari asam lemah terhidrolisis menghasilkan OH⁻. Larutan bersifat basa (pH > 7).`;
+  } else if(ct==='weak'&&at==='neutral'){
+    kind='HIDROLISIS KATIONIK → ASAM';bg='#fee2e2';fg='#dc2626';bc='#fca5a5';rgb=liqRGB.acid;
+    expl=`${selCation.symbol} dari basa lemah terhidrolisis menghasilkan H₃O⁺. Larutan bersifat asam (pH < 7).`;
+  } else {
+    kind='HIDROLISIS TOTAL';bg='#f0fdf4';fg='#15803d';bc='#86efac';rgb=liqRGB.neutral;
+    expl=`Kedua ion terhidrolisis — hidrolisis total. ${selCation.symbol} menghasilkan H₃O⁺, ${selAnion.symbol} menghasilkan OH⁻.`;
+  }
+  let ph=basePH;
+  ph=Math.max(.5,Math.min(13.5,ph));
+  return{ph,kind,bg,fg,bc,rgb,expl};
+}
+
+function fmla(c,a){
+  if(!c||!a)return'—';
+  return c.symbol.replace(/[⁺⁻⁰¹²³⁴]/g,'')+a.symbol.replace(/[⁺⁻⁰¹²³⁴]/g,'');
+}
+
+function ionCard(ion,color){
+  const hydro=ion.status==='hydrolized';
+  const pill=hydro?'<span class="pill pill-h">⚡ Terhidrolisis</span>':'<span class="pill pill-s">👁 Spektator</span>';
+  return `<div style="color:${color};font-family:'Space Mono',monospace;font-size:1.1rem;margin-bottom:.15rem;font-weight:700">${ion.symbol}</div>
+    <div style="font-size:.82rem;color:#64748b;margin-bottom:.4rem">${ion.label}</div>${pill}`;
+}
+
+/* ============================================================
+   UPDATE ALL
+============================================================ */
+function updateAll(){
+  const info=getInfo();
+  const stageCard=document.getElementById('stageCard');
+  const reaksiCard=document.getElementById('reaksiCard');
+  const predSection=document.getElementById('predSection');
+
+  if(!info){
+    document.getElementById('phType').textContent='Pilih ion dahulu';
+    document.getElementById('phType').style.color='#94a3b8';
+    document.getElementById('phMarker').style.left='50%';
+    document.getElementById('eqBox').innerHTML='<span style="color:#94a3b8;font-size:.85rem">Pilih ion untuk melihat reaksi...</span>';
+    const mp=document.getElementById('mechPanel');if(mp)mp.style.display='none';
+    const iw=document.getElementById('indWrap');if(iw)iw.style.display='none';
+    ['legKation','legAnion','legH3O','legOH'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+    setLiquid([147,197,253],.15);
+    stageCard.style.opacity=selCation||selAnion?'.7':'.45';
+    stageCard.style.pointerEvents=selCation||selAnion?'all':'none';
+    reaksiCard.style.opacity='.45';reaksiCard.style.pointerEvents='none';
+    predSection.style.opacity='.4';predSection.style.pointerEvents='none';
+    if(window._hydrolysisAnim)_hydrolysisAnim.stop();
+    startIdle();
+    updateSteps(1);
+    return;
+  }
+
+  const{ph,kind,bg,fg,bc,rgb,expl}=info;
+
+  // Enable stage
+  stageCard.style.opacity='1';stageCard.style.pointerEvents='all';
+  reaksiCard.style.opacity='1';reaksiCard.style.pointerEvents='all';
+
+
+  const pt=document.getElementById('phType');
+  pt.textContent=ph<6.5?'⬇ Larutan Asam':ph>7.5?'⬆ Larutan Basa':'⟷ Larutan Netral';
+  pt.style.color=ph<6.5?'#dc2626':ph>7.5?'#2563eb':'#16a34a';
+  document.getElementById('phMarker').style.left=(ph/14*100)+'%';
+
+  setLiquid(rgb,.28);
+
+  // REACTION BOX with step-by-step
+  const eqSteps=[
+    {step:`${fmla(selCation,selAnion)} → ${selCation.symbol} + ${selAnion.symbol}`,note:'Ionisasi garam dalam air'},
+    {step:selCation.reaction,note:selCation.status==='hydrolized'?'Kation bereaksi dengan air':'Kation tidak bereaksi (spektator)'},
+    {step:selAnion.reaction, note:selAnion.status==='hydrolized'?'Anion bereaksi dengan air':'Anion tidak bereaksi (spektator)'},
+    {step:`Larutan: ${ph<6.5?'ASAM (H₃O⁺ dominan)':ph>7.5?'BASA (OH⁻ dominan)':'NETRAL (H₃O⁺ = OH⁻)'}`,note:expl},
+  ];
+  document.getElementById('eqBox').innerHTML=`<div class="eq-box-inner">`+eqSteps.map((s,i)=>`
+    <div class="eq-step">
+      <div class="eq-step-header"><div class="eq-num">${i+1}</div></div>
+      <div class="eq">${s.step}</div>
+      <div class="eq-note" style="font-family:'Poppins',sans-serif;font-size:.72rem;color:#64748b;margin-top:.1rem">${s.note}</div>
+    </div>`).join('')+'</div>';
+
+  // Indicators
+  indicators.forEach(ind=>{
+    const key=ind.name.replace(/[\s.]/g,'');
+    let chosen=ind.ranges[ind.ranges.length-1];
+    for(const r of ind.ranges){if(ph<=r.max){chosen=r;break}}
+    const sw=document.getElementById('sw_'+key);const lb=document.getElementById('lb_'+key);
+    if(sw)sw.style.background=chosen.color;if(lb)lb.textContent=chosen.label;
+  });
+
+  // === SHOW PANELS & UPDATE LEGEND ===
+  const ct=selCation.type, at=selAnion.type;
+  const indWrap=document.getElementById('indWrap');
+  if(indWrap) indWrap.style.display='block';
+  // Update legenda molekul
+  const lk=document.getElementById('legKation'),la2=document.getElementById('legAnion');
+  const lh3=document.getElementById('legH3O'),loh=document.getElementById('legOH');
+  const lkt=document.getElementById('legKationTxt'),lat=document.getElementById('legAnionTxt');
+  if(lk){lk.style.display='flex';lkt.textContent=selCation.symbol+' (kation)';lk.querySelector('.mol-leg-dot').style.background=selCation.color;}
+  if(la2){la2.style.display='flex';lat.textContent=selAnion.symbol+' (anion)';la2.querySelector('.mol-leg-dot').style.background=selAnion.color;}
+  if(lh3)lh3.style.display=(ct==='weak'||at==='weak'&&ct==='weak')?'flex':'none';
+  if(loh)loh.style.display=(at==='weak')?'flex':'none';
+  const lpr=document.getElementById('legProd');if(lpr)lpr.style.display=(ct==='weak'||at==='weak')?'flex':'none';
+
+  // === UPDATE MECHANISM PANEL ===
+  const mechPanel=document.getElementById('mechPanel');
+  mechPanel.style.display='block';
+
+  const h2o=`<span class="mech-h2o">H₂O</span>`;
+  function mechRow(ion,isKation){
+    const reacts=ion.status==='hydrolized';
+    const symColor=isKation?'var(--amber)':'var(--purple)';
+    const rowClass=reacts?(isKation?'mech-row reacts-row':'mech-row reacts-row anion-row'):'mech-row idle-row';
+    if(reacts){
+      const prod=isKation?`<span class="mech-prod acid">H₃O⁺ ↑</span>`:`<span class="mech-prod base">OH⁻ ↑</span>`;
+      return `<div class="${rowClass}">
+        <span class="mech-sym" style="color:${symColor}">${ion.symbol}</span>
+        <span class="mech-arr">+</span>${h2o}<span class="mech-arr">⇌</span>${prod}
+      </div>`;
+    } else {
+      return `<div class="${rowClass}">
+        <span class="mech-sym" style="color:${symColor}">${ion.symbol}</span>
+        <span class="mech-arr">+</span>${h2o}<span class="mech-arr">→</span>
+        <span style="font-size:.72rem;font-style:italic">tidak bereaksi (spektator)</span>
+      </div>`;
+    }
+  }
+
+  let tagClass,tagText;
+  if(ct==='neutral'&&at==='neutral'){tagClass='no-hydro';tagText='⭕ Tidak Terhidrolisis';}
+  else if(ct==='weak'&&at==='weak'){tagClass='total';tagText='🔥 Hidrolisis Sempurna';}
+  else{tagClass='partial';tagText='⚡ Hidrolisis Sebagian';}
+
+  document.getElementById('mechTypeTag').innerHTML=`<div class="mech-type-tag ${tagClass}">${tagText}</div>`;
+  document.getElementById('mechVisual').innerHTML=mechRow(selCation,true)+mechRow(selAnion,false);
+
+  // Beaker animation
+  spawnParticles();
+
+  // Enable prediction
+  predSection.style.opacity='1';predSection.style.pointerEvents='all';
+  predSection.classList.add('active');
+  buildPrediction();
+  updateSteps(2);
+}
+
+/* ============================================================
+   STEP INDICATOR
+============================================================ */
+function updateSteps(active){
+  ['step1','step2','step3'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    el.classList.remove('active','done');
+    if(i+1<active)el.classList.add('done');
+    else if(i+1===active)el.classList.add('active');
+  });
+}
+
+/* ============================================================
+   DRAG & DROP PREDICTION
+============================================================ */
+let draggingToken=null;
+
+function buildPrediction(){
+  predState={placed:{},attempts:0,done:false};
+  document.getElementById('hintArea').innerHTML='';
+  document.getElementById('feedbackBox').innerHTML='';
+  document.getElementById('btnCheck').disabled=true;
+  updateAttemptDots();
+
+  const src=document.getElementById('dragSource');
+  src.innerHTML='';
+  const dzH=document.getElementById('dropHydrolizedTokens');
+  const dzS=document.getElementById('dropSpectatorTokens');
+  dzH.innerHTML='<div class="drop-placeholder">⬅ Seret ion ke sini</div>';
+  dzS.innerHTML='<div class="drop-placeholder">⬅ Seret ion ke sini</div>';
+  document.getElementById('dropHydrolized').classList.remove('correct','wrong');
+  document.getElementById('dropSpectator').classList.remove('correct','wrong');
+
+  const ions=[
+    {ion:selCation, kind:'cation', tokenClass:'cation-token'},
+    {ion:selAnion,  kind:'anion',  tokenClass:'anion-token'},
+  ];
+
+  ions.forEach(({ion,kind,tokenClass})=>{
+    const t=document.createElement('div');
+    t.className=`drag-token ${tokenClass}`;
+    t.draggable=true;
+    t.dataset.ionSymbol=ion.symbol;
+    t.dataset.ionStatus=ion.status;
+    t.dataset.ionKind=kind;
+    t.innerHTML=`<span style="font-family:'Space Mono',monospace;font-size:.95rem;font-weight:700">${ion.symbol}</span>
+      <span style="font-size:.72rem;opacity:.7">${kind==='water'?'Air':ion.name||''}</span>`;
+    t.addEventListener('dragstart',e=>{
+      draggingToken=t;
+      t.classList.add('dragging');
+      e.dataTransfer.setData('text/plain',ion.symbol+'|'+ion.status+'|'+kind);
+    });
+    t.addEventListener('dragend',()=>{t.classList.remove('dragging');draggingToken=null});
+    // Touch support
+    t.addEventListener('touchstart',touchStart,{passive:false});
+    t.addEventListener('touchmove',touchMove,{passive:false});
+    t.addEventListener('touchend',touchEnd);
+    src.appendChild(t);
+  });
+}
+
+function onDragOver(e){e.preventDefault();e.currentTarget.classList.add('drag-over')}
+function onDragLeave(e){e.currentTarget.classList.remove('drag-over')}
+
+function onDrop(e, zone){
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if(predState.done)return;
+  const data=e.dataTransfer.getData('text/plain');
+  if(!data)return;
+  const[symbol,status,kind]=data.split('|');
+  placeToken(symbol,status,kind,zone);
+}
+
+function placeToken(symbol,status,kind,zone){
+  // Remove from wherever it was placed before
+  const existing=document.querySelector(`.drag-token[data-ion-symbol="${symbol}"]`);
+  const inSource=document.getElementById('dragSource').contains(existing);
+
+  // Record placement
+  predState.placed[symbol]=zone;
+
+  // Move token to new zone
+  const dzId=zone==='hydrolized'?'dropHydrolizedTokens':'dropSpectatorTokens';
+  const otherDzId=zone==='hydrolized'?'dropSpectatorTokens':'dropHydrolizedTokens';
+
+  // Remove placeholder if present
+  [dzId,otherDzId].forEach(id=>{
+    const ph=document.getElementById(id).querySelector('.drop-placeholder');
+    if(ph)ph.remove();
+  });
+
+  // If token was in the other dropzone, remove it
+  const otherDz=document.getElementById(otherDzId);
+  const inOther=otherDz.querySelector(`[data-ion-symbol="${symbol}"]`);
+  if(inOther)inOther.remove();
+
+  // If not in source anymore, we already found it; otherwise clone
+  const targetDz=document.getElementById(dzId);
+  if(!targetDz.querySelector(`[data-ion-symbol="${symbol}"]`)){
+    const tok=existing.cloneNode(true);
+    tok.dataset.ionSymbol=symbol;tok.dataset.ionStatus=status;tok.dataset.ionKind=kind;
+    // Restore drag events on clone
+    tok.draggable=true;
+    tok.addEventListener('dragstart',ev=>{
+      draggingToken=tok;tok.classList.add('dragging');
+      ev.dataTransfer.setData('text/plain',symbol+'|'+status+'|'+kind);
+    });
+    tok.addEventListener('dragend',()=>{tok.classList.remove('dragging');draggingToken=null});
+    // Add click to return to source
+    tok.addEventListener('dblclick',()=>returnToSource(symbol,status,kind));
+    targetDz.appendChild(tok);
+  }
+
+  // Check if all ions placed (excluding water, which is always spectator)
+  const ionsToPlace=[selCation.symbol,selAnion.symbol];
+  const allPlaced=ionsToPlace.every(s=>predState.placed[s]);
+  document.getElementById('btnCheck').disabled=!allPlaced||predState.done;
+  updateSteps(3);
+}
+
+function returnToSource(symbol,status,kind){
+  if(predState.done)return;
+  delete predState.placed[symbol];
+  ['dropHydrolizedTokens','dropSpectatorTokens'].forEach(id=>{
+    const el=document.getElementById(id).querySelector(`[data-ion-symbol="${symbol}"]`);
+    if(el)el.remove();
+  });
+  // Re-enable btn check
+  const ionsToPlace=[selCation.symbol,selAnion.symbol];
+  const allPlaced=ionsToPlace.every(s=>predState.placed[s]);
+  document.getElementById('btnCheck').disabled=!allPlaced||predState.done;
+}
+
+/* TOUCH SUPPORT */
+let _touchToken=null,_touchClone=null;
+function touchStart(e){
+  e.preventDefault();
+  _touchToken=e.currentTarget;
+  const rect=_touchToken.getBoundingClientRect();
+  _touchClone=_touchToken.cloneNode(true);
+  _touchClone.style.cssText=`position:fixed;z-index:9999;opacity:.85;pointer-events:none;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px`;
+  document.body.appendChild(_touchClone);
+}
+function touchMove(e){
+  e.preventDefault();
+  if(!_touchClone)return;
+  const t=e.touches[0];
+  _touchClone.style.left=(t.clientX-_touchClone.offsetWidth/2)+'px';
+  _touchClone.style.top=(t.clientY-_touchClone.offsetHeight/2)+'px';
+}
+function touchEnd(e){
+  if(!_touchToken||!_touchClone){return}
+  document.body.removeChild(_touchClone);_touchClone=null;
+  const t=e.changedTouches[0];
+  const el=document.elementFromPoint(t.clientX,t.clientY);
+  let zone=null;
+  if(el){
+    const dz=el.closest('#dropHydrolized');const dz2=el.closest('#dropSpectator');
+    if(dz)zone='hydrolized';else if(dz2)zone='spectator';
+  }
+  if(zone){
+    placeToken(
+      _touchToken.dataset.ionSymbol,
+      _touchToken.dataset.ionStatus,
+      _touchToken.dataset.ionKind,
+      zone
+    );
+  }
+  _touchToken=null;
+}
+
+/* ============================================================
+   CHECK ANSWER
+============================================================ */
+function checkAnswer(){
+  if(predState.done)return;
+  predState.attempts++;
+  updateAttemptDots();
+
+  const placed=predState.placed;
+  // correct answer
+  const correct={};
+  [selCation,selAnion].forEach(ion=>{
+    correct[ion.symbol]=ion.status==='hydrolized'?'hydrolized':'spectator';
+  });
+
+  let allRight=true;
+  const wrongIons=[];
+
+  [selCation.symbol,selAnion.symbol].forEach(sym=>{
+    if(placed[sym]!==correct[sym]){allRight=false;wrongIons.push(sym);}
+  });
+
+  // Visual feedback on dropzones
+  if(allRight){
+    showSuccess();
+  } else {
+    // Shake wrong zones & show beaker clue
+    wrongIons.forEach(sym=>{
+      const zone=placed[sym];
+      const dzEl=document.getElementById(zone==='hydrolized'?'dropHydrolized':'dropSpectator');
+      dzEl.classList.add('wrong');
+      setTimeout(()=>dzEl.classList.remove('wrong'),600);
+    });
+    showBeakerClue();
+    showHint(predState.attempts);
+
+    if(predState.attempts>=3){
+      // After 3 wrong, still show hint but never reveal answer outright
+      showPersistentHint();
+    }
+  }
+}
+
+function showSuccess(){
+  predState.done=true;
+  document.getElementById('btnCheck').disabled=true;
+  document.getElementById('dropHydrolized').classList.add('correct');
+  document.getElementById('dropSpectator').classList.add('correct');
+  updateSteps(4);
+
+  const info=getInfo();
+  document.getElementById('feedbackBox').innerHTML=`
+    <div class="feedback-box success">
+      <div class="feedback-title">🎉 Jawaban Benar!</div>
+      <p>Kamu berhasil mengidentifikasi ion yang terhidrolisis dengan tepat!</p>
+      <p style="margin-top:.5rem">${info?info.expl:''}</p>
+    </div>`;
+}
+
+function showHint(attempt){
+  const ct=selCation.type, at=selAnion.type;
+  const hints=[null,
+    // Hint 1
+    `<div class="hint-box level-1">
+      <div class="hint-title">💡 Petunjuk 1</div>
+      <p>Perhatikan <strong>asal</strong> setiap ion. Ion yang berasal dari asam lemah atau basa lemah biasanya terhidrolisis.
+      Ion dari asam kuat/basa kuat adalah spektator.</p>
+    </div>`,
+    // Hint 2
+    `<div class="hint-box level-2">
+      <div class="hint-title">🔍 Petunjuk 2 (lebih spesifik)</div>
+      <p><strong>${selCation.symbol}</strong> berasal dari <em>${selCation.origin}</em>. 
+      <strong>${selAnion.symbol}</strong> berasal dari <em>${selAnion.origin}</em>.</p>
+      <p style="margin-top:.4rem">Ingat: basa <strong>${ct==='weak'?'lemah':'kuat'}</strong> → kationnya ${ct==='weak'?'terhidrolisis':'spektator'}.
+      Asam <strong>${at==='weak'?'lemah':'kuat'}</strong> → anionnya ${at==='weak'?'terhidrolisis':'spektator'}.</p>
+    </div>`,
+    // Hint 3
+    `<div class="hint-box level-3">
+      <div class="hint-title">🧪 Petunjuk 3 — Lihat Beaker</div>
+      <p>Amati partikel di beaker. Partikel yang berwarna <span style="color:#ef4444;font-weight:700">merah (H₃O⁺)</span> 
+      atau <span style="color:#3b82f6;font-weight:700">biru (OH⁻)</span> 
+      muncul karena ada ion yang bereaksi dengan air.</p>
+      <p style="margin-top:.4rem">Coba pikirkan: ion mana yang <em>bertanggung jawab</em> atas munculnya partikel produk tersebut?</p>
+    </div>`,
+  ];
+  const area=document.getElementById('hintArea');
+  if(attempt<=3 && hints[attempt]){
+    area.innerHTML+=hints[attempt];
+  }
+}
+
+function showPersistentHint(){
+  const area=document.getElementById('hintArea');
+  area.innerHTML+=`<div class="hint-box level-3">
+    <div class="hint-title">📝 Ingat Aturan Ini</div>
+    <p>Coba klik tombol <strong>ion</strong> di bagian atas untuk membaca ulang info tiap ion — 
+    ada penjelasan mengapa ion itu terhidrolisis atau tidak. Kamu pasti bisa!</p>
+  </div>`;
+}
+
+function showBeakerClue(){
+  const clue=document.getElementById('beakerClue');
+  const info=getInfo();
+  clue.textContent=info?(info.ph<6.5?'⚡ Lihat! Ada partikel H₃O⁺ merah muncul':info.ph>7.5?'⚡ Lihat! Ada partikel OH⁻ biru muncul':'⚡ H₃O⁺ dan OH⁻ seimbang'):'Amati beaker!';
+  clue.classList.add('show');
+  setTimeout(()=>clue.classList.remove('show'),3000);
+  // flash beaker liquid
+  const liq=document.getElementById('liqRect');
+  const origFill=liq.getAttribute('fill');
+  liq.setAttribute('fill','rgba(255,200,0,0.4)');
+  setTimeout(()=>liq.setAttribute('fill',origFill),500);
+}
+
+function updateAttemptDots(){
+  [1,2,3].forEach(i=>{
+    const dot=document.getElementById('dot'+i);
+    if(dot)dot.classList.toggle('used',predState.attempts>=i);
+  });
+}
+
+function resetPrediction(){
+  buildPrediction();
+  document.getElementById('hintArea').innerHTML='';
+  document.getElementById('feedbackBox').innerHTML='';
+  document.getElementById('dropHydrolized').classList.remove('correct','wrong');
+  document.getElementById('dropSpectator').classList.remove('correct','wrong');
+}
+
+/* ============================================================
+   RESIZE
+============================================================ */
+
+
+
+/* ============================================================
+   PILIH GARAM LANGSUNG (seperti html simulasi)
+   ============================================================ */
+const SALTS=[
+ {id:'nacl',formula:'NaCl',name:'Natrium Klorida',c:'Na',a:'Cl',tag:'Tidak terhidrolisis',cls:'neutral',ph:7.00},
+ {id:'ch3coona',formula:'CH₃COONa',name:'Natrium Asetat',c:'Na',a:'CH3COO',tag:'Hidrolisis anion (basa)',cls:'basic',ph:8.87},
+ {id:'nh4cl',formula:'NH₄Cl',name:'Amonium Klorida',c:'NH4',a:'Cl',tag:'Hidrolisis kation (asam)',cls:'acidic',ph:5.12},
+ {id:'ch3coonh4',formula:'CH₃COONH₄',name:'Amonium Asetat',c:'NH4',a:'CH3COO',tag:'Hidrolisis total',cls:'total',ph:7.00}
+];
+let curSalt=null;
+const _gi=getInfo;
+getInfo=function(){const i=_gi();if(i&&curSalt)i.ph=curSalt.ph;return i;};
+const _om=openModal;
+openModal=function(ion,kind,btn,idx){_om(ion,kind,btn,idx);document.getElementById('btnSelectIon').style.display='none';};
+(function(){
+  const grid=document.getElementById('saltGrid');
+  SALTS.forEach(s=>{
+    const b=document.createElement('button');b.type='button';b.className='salt-btn';b.dataset.id=s.id;
+    b.innerHTML='<span class="f">'+s.formula+'</span><span class="n">'+s.name+'</span><span class="salt-tag '+s.cls+'">'+s.tag+'</span>';
+    b.onclick=()=>selectSalt(s.id);grid.appendChild(b);
+  });
+})();
+function selectSalt(id){
+  const s=SALTS.find(x=>x.id===id);if(!s)return;
+  curSalt=s;
+  selCation=cations.find(x=>x.symbol===SIM_IONS.cations[s.c].formula);
+  selAnion=anions.find(x=>x.symbol===SIM_IONS.anions[s.a].formula);
+  document.querySelectorAll('.salt-btn').forEach(b=>b.classList.toggle('active',b.dataset.id===id));
+  const info=document.getElementById('saltInfo');info.style.display='flex';
+  info.innerHTML='<span class="salt-eq">'+s.formula+' → '+selCation.symbol+' + '+selAnion.symbol+'</span><span style="color:#94a3b8">Klik ion untuk info:</span>';
+  [[selCation,'cation'],[selAnion,'anion']].forEach(([ion,kind])=>{
+    const c=document.createElement('button');c.type='button';c.className='ion-chip';c.textContent='ℹ '+ion.symbol;
+    c.style.color=ion.ui||ion.color;c.onclick=()=>openModal(ion,kind,null,0);info.appendChild(c);
+  });
+  updateAll();
+}
+
+/* INIT */
+setLiquid([147,197,253],.15);startIdle();
+</script>
+</body>
+</html>
